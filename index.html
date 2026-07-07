@@ -1,0 +1,2147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Quinzo - Buy & Sell Locally</title>
+    <link rel="manifest" href="data:application/manifest+json,{}" id="manifest-placeholder">
+    <meta name="theme-color" content="#4F8CFF">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #4F8CFF; --primary-dark: #3B6FD9; --primary-light: #E8F0FF;
+            --secondary: #FF6B6B; --accent: #FFD93D; --bg: #F5F7FA;
+            --surface: #FFFFFF; --surface-2: #F8FAFC; --text: #1E293B;
+            --text-secondary: #64748B; --text-muted: #94A3B8; --border: #E2E8F0;
+            --border-light: #F1F5F9; --success: #10B981; --error: #EF4444;
+            --heart: #FF4757; --shadow-sm: 0 1px 2px rgba(0,0,0,0.04);
+            --shadow: 0 4px 12px rgba(0,0,0,0.06); --shadow-lg: 0 12px 40px rgba(0,0,0,0.1);
+            --radius-sm: 8px; --radius: 16px; --radius-lg: 24px; --radius-xl: 32px;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        html { scroll-behavior: smooth; -webkit-tap-highlight-color: transparent; }
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--bg); color: var(--text); min-height: 100vh;
+            line-height: 1.5; overflow-x: hidden; padding-bottom: 80px;
+        }
+        ::-webkit-scrollbar { width: 4px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+        .navbar {
+            position: fixed; top: 0; left: 0; right: 0;
+            background: rgba(255,255,255,0.92); backdrop-filter: blur(20px) saturate(180%);
+            -webkit-backdrop-filter: blur(20px) saturate(180%);
+            border-bottom: 1px solid var(--border-light); z-index: 1000;
+            padding: 12px 5%; display: flex; justify-content: space-between;
+            align-items: center; flex-wrap: wrap; gap: 10px; transition: all 0.3s ease;
+        }
+        .navbar.scrolled { box-shadow: var(--shadow); }
+        .logo { font-size: 24px; font-weight: 800; background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; cursor: pointer; letter-spacing: -0.5px; }
+        .nav-links { display: flex; gap: 24px; align-items: center; }
+        .nav-links a { text-decoration: none; color: var(--text-secondary); font-weight: 600; font-size: 14px; cursor: pointer; transition: color 0.2s; position: relative; }
+        .nav-links a:hover, .nav-links a.active { color: var(--primary); }
+        .nav-links a.active::after { content: ''; position: absolute; bottom: -4px; left: 0; right: 0; height: 2px; background: var(--primary); border-radius: 2px; }
+        .nav-links a.affiliate-link { color: var(--secondary); font-weight: 700; background: linear-gradient(135deg, #FFF0F0, #FFEBEB); padding: 6px 14px; border-radius: 20px; font-size: 13px; }
+        .nav-links a.affiliate-link:hover { background: linear-gradient(135deg, #FFE0E0, #FFD5D5); }
+        .nav-links a.builder-link { color: #7C3AED; font-weight: 700; background: linear-gradient(135deg, #F3E8FF, #FAF5FF); padding: 6px 14px; border-radius: 20px; font-size: 13px; }
+        .nav-links a.builder-link:hover { background: linear-gradient(135deg, #EDE9FE, #F5F3FF); }
+        .nav-actions { display: flex; gap: 12px; align-items: center; }
+        .icon-btn { width: 42px; height: 42px; border-radius: 50%; border: none; background: var(--surface-2); cursor: pointer; display: flex; align-items: center; justify-content: center; position: relative; transition: all 0.2s ease; box-shadow: var(--shadow-sm); }
+        .icon-btn:hover { background: var(--primary-light); transform: scale(1.05); }
+        .icon-btn svg { width: 20px; height: 20px; stroke: var(--text); fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+        .badge { position: absolute; top: -3px; right: -3px; background: var(--secondary); color: white; font-size: 10px; font-weight: 800; min-width: 18px; height: 18px; border-radius: 9px; display: flex; align-items: center; justify-content: center; padding: 0 5px; box-shadow: 0 2px 4px rgba(239,68,68,0.3); }
+        .sell-btn { background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%); color: white; padding: 10px 20px; border-radius: 25px; font-weight: 700; cursor: pointer; border: none; font-size: 14px; box-shadow: 0 4px 12px rgba(79,140,255,0.3); transition: all 0.2s; }
+        .sell-btn:hover { transform: translateY(-1px); box-shadow: 0 6px 20px rgba(79,140,255,0.4); }
+        .guest-banner { background: linear-gradient(135deg, var(--primary-light), #fff); border-bottom: 1px solid var(--border); padding: 14px 5%; text-align: center; font-size: 14px; color: var(--text-secondary); display: flex; align-items: center; justify-content: center; gap: 15px; flex-wrap: wrap; margin-top: 70px; }
+        .guest-banner button { background: var(--primary); color: white; border: none; padding: 8px 18px; border-radius: 20px; font-weight: 600; cursor: pointer; font-size: 13px; box-shadow: 0 2px 8px rgba(79,140,255,0.3); transition: all 0.2s; }
+        .guest-banner button:hover { transform: translateY(-1px); box-shadow: 0 4px 12px rgba(79,140,255,0.4); }
+        .ads-scroll { margin-top: 70px; background: #fff; border-bottom: 1px solid var(--border); overflow: hidden; position: relative; padding: 16px 0; }
+        .scroll-container { overflow-x: auto; scroll-behavior: smooth; white-space: nowrap; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+        .scroll-container::-webkit-scrollbar { display: none; }
+        .scroll-track { display: inline-flex; gap: 16px; padding: 0 20px; animation: scrollHorizontal 35s linear infinite; }
+        @keyframes scrollHorizontal { 0% { transform: translateX(0); } 100% { transform: translateX(-50%); } }
+        .ad-card { display: inline-flex; flex-direction: column; align-items: center; justify-content: center; width: 260px; background: linear-gradient(135deg, var(--primary-light), #fff); border-radius: var(--radius); padding: 20px; box-shadow: var(--shadow); text-align: center; cursor: pointer; transition: transform 0.3s; border: 1px solid var(--border-light); }
+        .ad-card:hover { transform: scale(1.03); }
+        .ad-icon { font-size: 40px; margin-bottom: 8px; }
+        .ad-title { font-weight: 700; margin-bottom: 6px; font-size: 15px; }
+        .ad-discount { background: var(--secondary); color: white; padding: 2px 10px; border-radius: 12px; font-size: 12px; font-weight: 700; }
+        .install-btn { background: var(--primary); color: white; border: none; padding: 10px 22px; border-radius: 30px; font-weight: 700; margin-top: 12px; cursor: pointer; animation: pulse 2s infinite; font-size: 13px; }
+        @keyframes pulse { 0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(79,140,255,0.4); } 70% { transform: scale(1.03); box-shadow: 0 0 0 10px rgba(79,140,255,0); } 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(79,140,255,0); } }
+        .hero { padding: 40px 5% 30px; background: linear-gradient(135deg, var(--primary-light) 0%, #E0E7FF 100%); text-align: center; position: relative; overflow: hidden; }
+        .hero::before { content: ''; position: absolute; top: -50%; right: -20%; width: 400px; height: 400px; background: radial-gradient(circle, rgba(79,140,255,0.1) 0%, transparent 70%); border-radius: 50%; }
+        .hero h1 { font-size: clamp(28px, 5vw, 42px); margin-bottom: 12px; font-weight: 800; letter-spacing: -1px; position: relative; }
+        .hero p { font-size: 16px; color: var(--text-secondary); max-width: 500px; margin: 0 auto; font-weight: 500; }
+        .search-section { padding: 16px 5%; background: var(--surface); border-bottom: 1px solid var(--border); position: sticky; top: 70px; z-index: 99; }
+        .search-container { max-width: 600px; margin: 0 auto; position: relative; }
+        .search-input { width: 100%; padding: 14px 52px 14px 48px; border: 2px solid var(--border); border-radius: var(--radius-xl); font-size: 15px; background: var(--surface-2); transition: all 0.2s; font-family: inherit; color: var(--text); }
+        .search-input:focus { outline: none; border-color: var(--primary); background: var(--surface); box-shadow: 0 0 0 4px rgba(79,140,255,0.1); }
+        .search-input::placeholder { color: var(--text-muted); }
+        .search-icon { position: absolute; left: 18px; top: 50%; transform: translateY(-50%); color: var(--text-muted); pointer-events: none; }
+        .search-btn { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); width: 40px; height: 40px; background: var(--primary); border: none; border-radius: 50%; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all 0.2s; }
+        .search-btn:hover { background: var(--primary-dark); transform: translateY(-50%) scale(1.05); }
+        .category-section { padding: 16px 5% 8px; background: var(--surface); border-bottom: 1px solid var(--border-light); overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+        .category-section::-webkit-scrollbar { display: none; }
+        .category-list { display: flex; gap: 10px; flex-wrap: nowrap; }
+        .category-chip { padding: 8px 18px; border-radius: 20px; border: 1.5px solid var(--border); background: var(--surface); color: var(--text-secondary); font-weight: 600; font-size: 13px; cursor: pointer; white-space: nowrap; transition: all 0.2s; display: flex; align-items: center; gap: 6px; font-family: inherit; }
+        .category-chip:hover { border-color: var(--primary); color: var(--primary); }
+        .category-chip.active { background: var(--primary); color: white; border-color: var(--primary); box-shadow: 0 2px 8px rgba(79,140,255,0.3); }
+        .category-chip .chip-icon { font-size: 16px; }
+        .loading-container { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 60px 20px; grid-column: 1 / -1; }
+        .loading-spinner { width: 48px; height: 48px; border: 3px solid var(--primary-light); border-top: 3px solid var(--primary); border-radius: 50%; animation: spin 1s linear infinite; }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        .loading-text { margin-top: 16px; color: var(--text-secondary); font-weight: 500; font-size: 14px; }
+        .skeleton-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 16px; width: 100%; }
+        @media (min-width: 640px) { .skeleton-grid { grid-template-columns: repeat(3, 1fr); } }
+        @media (min-width: 1024px) { .skeleton-grid { grid-template-columns: repeat(4, 1fr); } }
+        .skeleton-card { background: var(--surface); border-radius: var(--radius); overflow: hidden; border: 1px solid var(--border-light); }
+        .skeleton-image { width: 100%; padding-top: 100%; background: linear-gradient(90deg, #f1f5f9 25%, #e2e8f0 50%, #f1f5f9 75%); background-size: 200% 100%; animation: shimmer 1.5s infinite; }
+        .skeleton-content { padding: 14px; }
+        .skeleton-line { height: 10px; background: linear-gradient(90deg, #f1f5f9 25%, #e2e8f0 50%, #f1f5f9 75%); background-size: 200% 100%; animation: shimmer 1.5s infinite; border-radius: 5px; margin-bottom: 8px; }
+        .skeleton-line.short { width: 50%; }
+        @keyframes shimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+        .products-section { padding: 24px 5%; }
+        .section-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+        .section-title { font-size: 20px; font-weight: 700; letter-spacing: -0.3px; }
+        .view-all { color: var(--primary); font-weight: 600; font-size: 13px; cursor: pointer; display: flex; align-items: center; gap: 4px; }
+        .view-all:hover { text-decoration: underline; }
+        .products-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+        @media (min-width: 640px) { .products-grid { grid-template-columns: repeat(3, 1fr); gap: 16px; } }
+        @media (min-width: 1024px) { .products-grid { grid-template-columns: repeat(4, 1fr); gap: 20px; } }
+        .product-card { background: var(--surface); border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow-sm); transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); position: relative; border: 1px solid var(--border-light); cursor: pointer; }
+        .product-card:hover { transform: translateY(-6px); box-shadow: var(--shadow-lg); border-color: var(--border); }
+        .product-image-container { position: relative; padding-top: 100%; overflow: hidden; background: linear-gradient(135deg, #f8fafc, #f1f5f9); }
+        .product-image { position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: cover; transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1); }
+        .product-card:hover .product-image { transform: scale(1.08); }
+        .product-badge { position: absolute; top: 10px; left: 10px; background: var(--primary); color: white; padding: 4px 10px; border-radius: 20px; font-size: 10px; font-weight: 700; text-transform: uppercase; z-index: 2; letter-spacing: 0.5px; box-shadow: 0 2px 6px rgba(0,0,0,0.1); }
+        .like-btn { position: absolute; top: 10px; right: 10px; width: 34px; height: 34px; border-radius: 50%; background: rgba(255,255,255,0.95); border: none; cursor: pointer; display: flex; align-items: center; justify-content: center; z-index: 2; box-shadow: 0 2px 8px rgba(0,0,0,0.1); transition: all 0.2s; backdrop-filter: blur(4px); }
+        .like-btn:hover { transform: scale(1.1); background: white; }
+        .like-btn svg { width: 18px; height: 18px; fill: none; stroke: #94A3B8; stroke-width: 2; transition: all 0.2s; }
+        .like-btn.liked svg { fill: var(--heart); stroke: var(--heart); animation: heartBeat 0.3s ease; }
+        @keyframes heartBeat { 0% { transform: scale(1); } 50% { transform: scale(1.3); } 100% { transform: scale(1); } }
+        .like-count { position: absolute; top: -3px; right: -3px; background: var(--heart); color: white; font-size: 9px; font-weight: 800; padding: 2px 5px; border-radius: 8px; min-width: 16px; text-align: center; }
+        .product-info { padding: 14px; }
+        .product-title { font-size: 13px; font-weight: 600; margin-bottom: 6px; line-height: 1.4; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; height: 38px; color: var(--text); }
+        .product-price { font-size: 18px; font-weight: 800; color: var(--primary); margin: 4px 0 8px; letter-spacing: -0.3px; }
+        .product-meta { display: flex; justify-content: space-between; align-items: center; font-size: 11px; color: var(--text-muted); margin-bottom: 10px; }
+        .rating { color: var(--accent); font-weight: 700; display: flex; align-items: center; gap: 3px; font-size: 12px; }
+        .stock-badge { color: var(--success); font-weight: 600; font-size: 11px; }
+        .action-buttons { display: flex; gap: 8px; }
+        .btn-cart, .btn-contact { flex: 1; padding: 9px; border-radius: 10px; font-weight: 600; font-size: 12px; cursor: pointer; border: none; text-align: center; text-decoration: none; display: flex; align-items: center; justify-content: center; gap: 4px; transition: all 0.2s; }
+        .btn-cart { background: var(--primary-light); color: var(--primary-dark); border: 1.5px solid var(--primary); }
+        .btn-cart:hover { background: var(--primary); color: white; transform: translateY(-1px); }
+        .btn-contact { background: linear-gradient(135deg, #25D366, #128C7E); color: white; box-shadow: 0 2px 8px rgba(37,211,102,0.2); }
+        .btn-contact:hover { transform: translateY(-1px); box-shadow: 0 4px 12px rgba(37,211,102,0.3); }
+        .cart-overlay { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.4); backdrop-filter: blur(4px); z-index: 2000; opacity: 0; visibility: hidden; transition: all 0.3s ease; }
+        .cart-overlay.active { opacity: 1; visibility: visible; }
+        .cart-sidebar { position: fixed; top: 0; right: -420px; width: 400px; max-width: 90%; height: 100vh; background: var(--surface); z-index: 2001; transition: right 0.35s cubic-bezier(0.4, 0, 0.2, 1); display: flex; flex-direction: column; box-shadow: -10px 0 40px rgba(0,0,0,0.15); }
+        .cart-sidebar.active { right: 0; }
+        .cart-header { padding: 20px 24px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
+        .cart-title { font-size: 20px; font-weight: 700; }
+        .close-cart { width: 36px; height: 36px; border-radius: 50%; border: none; background: var(--bg); cursor: pointer; font-size: 22px; display: flex; align-items: center; justify-content: center; color: var(--text-secondary); transition: all 0.2s; }
+        .close-cart:hover { background: var(--primary-light); color: var(--primary); }
+        .cart-items { flex: 1; overflow-y: auto; padding: 20px; }
+        .cart-item { display: flex; gap: 14px; padding: 14px; background: var(--surface-2); border-radius: var(--radius); margin-bottom: 12px; border: 1px solid var(--border-light); transition: all 0.2s; }
+        .cart-item:hover { border-color: var(--border); box-shadow: var(--shadow-sm); }
+        .cart-item-image { width: 70px; height: 70px; border-radius: 10px; object-fit: cover; background: var(--bg); }
+        .cart-item-details { flex: 1; }
+        .cart-item-title { font-weight: 600; font-size: 14px; margin-bottom: 4px; color: var(--text); }
+        .cart-item-price { color: var(--primary); font-weight: 700; margin-bottom: 8px; font-size: 15px; }
+        .quantity-control { display: flex; align-items: center; gap: 10px; }
+        .qty-btn { width: 28px; height: 28px; border-radius: 50%; border: 1.5px solid var(--border); background: var(--surface); cursor: pointer; display: flex; align-items: center; justify-content: center; font-weight: 700; color: var(--text); transition: all 0.2s; font-size: 14px; }
+        .qty-btn:hover { border-color: var(--primary); color: var(--primary); background: var(--primary-light); }
+        .remove-item { color: var(--error); cursor: pointer; font-size: 12px; font-weight: 600; margin-left: auto; padding: 4px 8px; border-radius: 6px; transition: all 0.2s; }
+        .remove-item:hover { background: #FEE2E2; }
+        .cart-footer { padding: 20px 24px; border-top: 1px solid var(--border); background: var(--surface-2); }
+        .cart-total { display: flex; justify-content: space-between; margin-bottom: 16px; font-size: 18px; font-weight: 700; }
+        .checkout-btn { width: 100%; padding: 16px; background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%); color: white; border: none; border-radius: var(--radius); font-size: 16px; font-weight: 700; cursor: pointer; box-shadow: 0 4px 12px rgba(79,140,255,0.3); transition: all 0.2s; font-family: inherit; }
+        .checkout-btn:hover { transform: translateY(-1px); box-shadow: 0 6px 20px rgba(79,140,255,0.4); }
+        .auth-container { min-height: 100vh; display: flex; align-items: center; justify-content: center; background: linear-gradient(135deg, var(--primary-light) 0%, var(--bg) 100%); padding: 20px; }
+        .auth-box { background: var(--surface); padding: 36px; border-radius: var(--radius-lg); box-shadow: var(--shadow-lg); width: 100%; max-width: 440px; border: 1px solid var(--border-light); }
+        .form-group { margin-bottom: 18px; }
+        .form-group label { display: block; margin-bottom: 6px; font-weight: 600; font-size: 13px; color: var(--text); }
+        .form-group input, .form-group textarea, .form-group select { width: 100%; padding: 12px 16px; border: 2px solid var(--border); border-radius: var(--radius-sm); font-size: 15px; font-family: inherit; background: var(--surface-2); transition: all 0.2s; color: var(--text); }
+        .form-group input:focus, .form-group textarea:focus, .form-group select:focus { outline: none; border-color: var(--primary); background: var(--surface); box-shadow: 0 0 0 4px rgba(79,140,255,0.1); }
+        .form-group input::placeholder { color: var(--text-muted); }
+        .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+        .auth-btn { width: 100%; padding: 14px; background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%); color: white; border: none; border-radius: var(--radius-sm); font-size: 16px; font-weight: 700; cursor: pointer; box-shadow: 0 4px 12px rgba(79,140,255,0.3); transition: all 0.2s; font-family: inherit; }
+        .auth-btn:hover { transform: translateY(-1px); box-shadow: 0 6px 20px rgba(79,140,255,0.4); }
+        .auth-btn:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+        .error-message { background: #FEF2F2; color: var(--error); padding: 12px 16px; border-radius: var(--radius-sm); margin-bottom: 16px; display: none; font-size: 13px; font-weight: 500; border: 1px solid #FECACA; }
+        .error-message.show { display: block; }
+        .sell-container, .profile-container { max-width: 800px; margin: 0 auto; padding: 100px 20px 40px; }
+        .image-upload { border: 2px dashed var(--border); border-radius: var(--radius); padding: 40px; text-align: center; cursor: pointer; margin-bottom: 24px; position: relative; background: var(--surface-2); transition: all 0.2s; }
+        .image-upload:hover { border-color: var(--primary); background: var(--primary-light); }
+        .image-upload.has-image { border-color: var(--primary); background: var(--primary-light); padding: 16px; }
+        .upload-preview { max-width: 100%; max-height: 280px; border-radius: var(--radius-sm); display: none; margin: 0 auto; }
+        .upload-preview.show { display: block; }
+        .upload-placeholder { color: var(--text-muted); }
+        .upload-placeholder div:first-child { font-size: 48px; margin-bottom: 8px; }
+        .remove-image { position: absolute; top: 12px; right: 12px; width: 32px; height: 32px; border-radius: 50%; background: rgba(0,0,0,0.6); color: white; border: none; font-size: 20px; cursor: pointer; display: none; align-items: center; justify-content: center; transition: all 0.2s; }
+        .remove-image:hover { background: rgba(0,0,0,0.8); }
+        .profile-avatar { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; border: 4px solid var(--primary); box-shadow: 0 4px 12px rgba(79,140,255,0.2); }
+        .user-avatar { width: 42px; height: 42px; border-radius: 50%; object-fit: cover; cursor: pointer; border: 2px solid var(--primary); box-shadow: 0 2px 8px rgba(79,140,255,0.2); transition: all 0.2s; }
+        .user-avatar:hover { transform: scale(1.05); }
+        .my-listings { margin-top: 30px; }
+        .listing-item { background: var(--surface); border-radius: var(--radius); padding: 14px; margin-bottom: 12px; display: flex; gap: 14px; align-items: center; border: 1px solid var(--border-light); box-shadow: var(--shadow-sm); transition: all 0.2s; }
+        .listing-item:hover { box-shadow: var(--shadow); border-color: var(--border); }
+        .listing-image { width: 64px; height: 64px; border-radius: 10px; object-fit: cover; background: var(--bg); }
+        .listing-info { flex: 1; }
+        .listing-title { font-weight: 600; font-size: 14px; color: var(--text); }
+        .listing-price { color: var(--primary); font-weight: 700; font-size: 15px; margin-top: 2px; }
+        .listing-meta { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+        .listing-actions { display: flex; gap: 8px; }
+        .edit-btn, .delete-btn { padding: 7px 14px; border-radius: 8px; border: none; cursor: pointer; font-size: 12px; font-weight: 600; transition: all 0.2s; }
+        .edit-btn { background: var(--primary-light); color: var(--primary-dark); }
+        .edit-btn:hover { background: var(--primary); color: white; }
+        .delete-btn { background: #FEF2F2; color: var(--error); }
+        .delete-btn:hover { background: var(--error); color: white; }
+        .modal { display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.5); backdrop-filter: blur(4px); z-index: 3000; align-items: center; justify-content: center; padding: 20px; }
+        .modal.active { display: flex; }
+        .modal-content { background: var(--surface); border-radius: var(--radius-lg); max-width: 90%; width: 520px; max-height: 90vh; overflow-y: auto; padding: 28px; position: relative; box-shadow: var(--shadow-lg); border: 1px solid var(--border-light); animation: modalIn 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
+        @keyframes modalIn { from { opacity: 0; transform: scale(0.95) translateY(10px); } to { opacity: 1; transform: scale(1) translateY(0); } }
+        .close-modal { position: absolute; top: 16px; right: 20px; font-size: 28px; cursor: pointer; color: var(--text-muted); width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; border-radius: 50%; transition: all 0.2s; }
+        .close-modal:hover { background: var(--bg); color: var(--text); }
+        .affiliate-container { max-width: 1000px; margin: 0 auto; padding: 100px 20px 40px; }
+        .affiliate-card { background: var(--surface); border-radius: var(--radius-lg); padding: 28px; box-shadow: var(--shadow); margin-bottom: 24px; border: 1px solid var(--border-light); }
+        .affiliate-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin-bottom: 24px; }
+        .stat-card { background: linear-gradient(135deg, var(--primary-light), #fff); border-radius: var(--radius); padding: 24px; text-align: center; border: 2px solid var(--border-light); transition: all 0.2s; }
+        .stat-card:hover { transform: translateY(-2px); box-shadow: var(--shadow); }
+        .stat-card.purple { background: linear-gradient(135deg, #F3E8FF, #fff); border-color: #C4B5FD; }
+        .stat-value { font-size: 2rem; font-weight: 800; color: var(--primary-dark); letter-spacing: -1px; }
+        .stat-card.purple .stat-value { color: #7C3AED; }
+        .stat-label { font-size: 13px; color: var(--text-secondary); margin-top: 4px; font-weight: 500; }
+        @media (max-width: 480px) {
+            .stat-value { font-size: 1.5rem; }
+            .stat-label { font-size: 11px; }
+            .stat-card { padding: 16px 10px; }
+        }
+        .ref-link-box { background: var(--surface-2); border-radius: var(--radius); padding: 16px; display: flex; gap: 12px; align-items: center; flex-wrap: wrap; border: 1px solid var(--border); }
+        .ref-link-input { flex: 1; min-width: 200px; padding: 12px 16px; border: 2px solid var(--border); border-radius: var(--radius-sm); font-size: 14px; background: white; cursor: pointer; font-family: inherit; color: var(--text); }
+        .ref-link-input:focus { outline: none; border-color: var(--primary); }
+        .copy-btn { padding: 12px 24px; background: linear-gradient(135deg, #7C3AED, #6D28D9); color: white; border: none; border-radius: var(--radius-sm); font-weight: 700; cursor: pointer; white-space: nowrap; transition: all 0.2s; box-shadow: 0 2px 8px rgba(124,58,237,0.3); }
+        .copy-btn:hover { transform: translateY(-1px); box-shadow: 0 4px 12px rgba(124,58,237,0.4); }
+        .withdraw-form { display: grid; gap: 12px; }
+        .withdraw-form input { width: 100%; padding: 12px 16px; border: 2px solid var(--border); border-radius: var(--radius-sm); font-size: 15px; font-family: inherit; background: var(--surface-2); transition: all 0.2s; }
+        .withdraw-form input:focus { outline: none; border-color: #7C3AED; box-shadow: 0 0 0 4px rgba(124,58,237,0.1); }
+        .withdraw-btn { padding: 14px; background: linear-gradient(135deg, #7C3AED, #6D28D9); color: white; border: none; border-radius: var(--radius-sm); font-weight: 700; font-size: 16px; cursor: pointer; margin-top: 8px; box-shadow: 0 4px 12px rgba(124,58,237,0.3); transition: all 0.2s; font-family: inherit; }
+        .withdraw-btn:hover { transform: translateY(-1px); box-shadow: 0 6px 20px rgba(124,58,237,0.4); }
+        .withdraw-btn:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+        .history-table { width: 100%; border-collapse: collapse; margin-top: 12px; }
+        .history-table th, .history-table td { text-align: left; padding: 12px; border-bottom: 1px solid var(--border-light); font-size: 14px; }
+        .history-table th { color: var(--text-secondary); font-weight: 600; font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px; }
+        .status-badge { padding: 4px 12px; border-radius: 20px; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.3px; }
+        .status-pending { background: #FEF3C7; color: #D97706; }
+        .status-approved { background: #D1FAE5; color: #059669; }
+        .status-rejected { background: #FEE2E2; color: #DC2626; }
+        .error-text { color: var(--error); font-size: 13px; margin-top: 4px; font-weight: 500; }
+        .toast { position: fixed; bottom: 100px; left: 50%; transform: translateX(-50%) translateY(100px); background: var(--text); color: white; padding: 14px 28px; border-radius: 40px; font-weight: 600; z-index: 5000; opacity: 0; transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1); font-size: 14px; box-shadow: var(--shadow-lg); pointer-events: none; }
+        .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+        .fab-cart { position: fixed; bottom: 90px; right: 24px; width: 56px; height: 56px; border-radius: 50%; background: linear-gradient(135deg, var(--primary), var(--primary-dark)); color: white; border: none; cursor: pointer; display: none; align-items: center; justify-content: center; box-shadow: 0 6px 20px rgba(79,140,255,0.4); z-index: 997; transition: all 0.2s; }
+        .fab-cart:hover { transform: scale(1.1); }
+        .fab-cart .fab-badge { position: absolute; top: -2px; right: -2px; background: var(--secondary); color: white; font-size: 11px; font-weight: 800; min-width: 20px; height: 20px; border-radius: 10px; display: flex; align-items: center; justify-content: center; padding: 0 5px; }
+        .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; background: rgba(255,255,255,0.95); backdrop-filter: blur(20px); border-top: 1px solid var(--border-light); z-index: 998; display: none; padding: 8px 0 12px; justify-content: space-around; align-items: center; }
+        .bottom-nav-item { display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 4px 12px; cursor: pointer; color: var(--text-muted); font-size: 11px; font-weight: 600; transition: all 0.2s; border: none; background: none; font-family: inherit; }
+        .bottom-nav-item.active { color: var(--primary); }
+        .bottom-nav-item svg { width: 24px; height: 24px; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+        .hidden { display: none !important; }
+
+        /* ===== WEBSITE BUILDER STYLES ===== */
+        .builder-container { max-width: 1100px; margin: 0 auto; padding: 100px 20px 40px; }
+        .builder-header { text-align: center; margin-bottom: 40px; }
+        .builder-header h1 { font-size: 32px; font-weight: 800; margin-bottom: 8px; }
+        .builder-header p { color: var(--text-secondary); font-size: 15px; }
+        .builder-layout { display: grid; grid-template-columns: 1fr 1.2fr; gap: 32px; }
+        @media (max-width: 900px) { .builder-layout { grid-template-columns: 1fr; } }
+        .builder-panel { background: var(--surface); border-radius: var(--radius-lg); padding: 28px; box-shadow: var(--shadow); border: 1px solid var(--border-light); }
+        .builder-panel h3 { font-size: 16px; font-weight: 700; margin-bottom: 20px; display: flex; align-items: center; gap: 8px; }
+        .builder-section { margin-bottom: 20px; padding-bottom: 20px; border-bottom: 1px solid var(--border-light); }
+        .builder-section:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
+        .builder-section h4 { font-size: 13px; font-weight: 700; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 12px; }
+        .builder-input { width: 100%; padding: 12px 16px; border: 2px solid var(--border); border-radius: var(--radius-sm); font-size: 14px; font-family: inherit; background: var(--surface-2); transition: all 0.2s; color: var(--text); margin-bottom: 10px; }
+        .builder-input:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 4px rgba(79,140,255,0.1); }
+        .builder-textarea { width: 100%; padding: 12px 16px; border: 2px solid var(--border); border-radius: var(--radius-sm); font-size: 14px; font-family: inherit; background: var(--surface-2); transition: all 0.2s; color: var(--text); resize: vertical; min-height: 80px; }
+        .builder-textarea:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 4px rgba(79,140,255,0.1); }
+        .builder-image-upload { border: 2px dashed var(--border); border-radius: var(--radius); padding: 24px; text-align: center; cursor: pointer; background: var(--surface-2); transition: all 0.2s; position: relative; }
+        .builder-image-upload:hover { border-color: var(--primary); background: var(--primary-light); }
+        .builder-image-upload.has-image { border-color: var(--primary); padding: 12px; }
+        .builder-image-preview { max-width: 100%; max-height: 150px; border-radius: var(--radius-sm); display: none; margin: 0 auto; }
+        .builder-image-preview.show { display: block; }
+        .builder-image-placeholder { color: var(--text-muted); font-size: 13px; }
+        .builder-image-placeholder .icon { font-size: 32px; margin-bottom: 6px; }
+        .builder-remove-img { position: absolute; top: 8px; right: 8px; width: 26px; height: 26px; border-radius: 50%; background: rgba(0,0,0,0.6); color: white; border: none; font-size: 16px; cursor: pointer; display: none; align-items: center; justify-content: center; }
+        .builder-remove-img:hover { background: rgba(0,0,0,0.8); }
+        .builder-color-picker { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
+        .color-option { width: 36px; height: 36px; border-radius: 50%; border: 3px solid transparent; cursor: pointer; transition: all 0.2s; position: relative; }
+        .color-option:hover { transform: scale(1.1); }
+        .color-option.active { border-color: var(--text); box-shadow: 0 0 0 3px var(--border); }
+        .color-option.active::after { content: '✓'; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); color: white; font-size: 14px; font-weight: 800; text-shadow: 0 1px 3px rgba(0,0,0,0.3); }
+        .builder-btn { width: 100%; padding: 14px; background: linear-gradient(135deg, var(--primary), var(--primary-dark)); color: white; border: none; border-radius: var(--radius-sm); font-weight: 700; font-size: 15px; cursor: pointer; box-shadow: 0 4px 12px rgba(79,140,255,0.3); transition: all 0.2s; font-family: inherit; }
+        .builder-btn:hover { transform: translateY(-1px); box-shadow: 0 6px 20px rgba(79,140,255,0.4); }
+        .builder-btn:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+        .builder-btn.secondary { background: linear-gradient(135deg, #7C3AED, #6D28D9); box-shadow: 0 4px 12px rgba(124,58,237,0.3); }
+        .builder-btn.secondary:hover { box-shadow: 0 6px 20px rgba(124,58,237,0.4); }
+        .builder-btn.success { background: linear-gradient(135deg, #10B981, #059669); box-shadow: 0 4px 12px rgba(16,185,129,0.3); }
+        .builder-btn.success:hover { box-shadow: 0 6px 20px rgba(16,185,129,0.4); }
+        .builder-preview { background: var(--surface); border-radius: var(--radius-lg); padding: 28px; box-shadow: var(--shadow); border: 1px solid var(--border-light); position: sticky; top: 90px; }
+        .builder-preview h3 { font-size: 16px; font-weight: 700; margin-bottom: 20px; display: flex; align-items: center; gap: 8px; }
+        .preview-frame { border: 2px solid var(--border); border-radius: var(--radius); overflow: hidden; background: white; min-height: 400px; }
+        .preview-frame iframe { width: 100%; height: 500px; border: none; }
+        .preview-link-box { margin-top: 16px; background: var(--surface-2); border-radius: var(--radius); padding: 14px; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; border: 1px solid var(--border); }
+        .preview-link-input { flex: 1; min-width: 180px; padding: 10px 14px; border: 2px solid var(--border); border-radius: var(--radius-sm); font-size: 13px; background: white; cursor: pointer; font-family: inherit; color: var(--text); }
+        .preview-link-input:focus { outline: none; border-color: var(--primary); }
+        .my-websites { margin-top: 40px; }
+        .my-websites h2 { font-size: 22px; font-weight: 700; margin-bottom: 20px; }
+        .website-card { background: var(--surface); border-radius: var(--radius); padding: 20px; margin-bottom: 16px; border: 1px solid var(--border-light); box-shadow: var(--shadow-sm); display: flex; gap: 16px; align-items: center; transition: all 0.2s; }
+        .website-card:hover { box-shadow: var(--shadow); border-color: var(--border); }
+        .website-thumb { width: 80px; height: 80px; border-radius: 10px; object-fit: cover; background: var(--bg); border: 1px solid var(--border-light); }
+        .website-info { flex: 1; }
+        .website-title { font-weight: 700; font-size: 15px; color: var(--text); margin-bottom: 2px; }
+        .website-url { font-size: 12px; color: var(--text-muted); word-break: break-all; }
+        .website-date { font-size: 11px; color: var(--text-muted); margin-top: 4px; }
+        .website-actions { display: flex; gap: 8px; }
+        .website-actions button { padding: 6px 14px; border-radius: 8px; border: none; font-size: 12px; font-weight: 600; cursor: pointer; transition: all 0.2s; }
+        .website-view { background: var(--primary-light); color: var(--primary-dark); }
+        .website-view:hover { background: var(--primary); color: white; }
+        .website-copy { background: #F3E8FF; color: #7C3AED; }
+        .website-copy:hover { background: #7C3AED; color: white; }
+        .website-delete { background: #FEF2F2; color: var(--error); }
+        .website-delete:hover { background: var(--error); color: white; }
+        .empty-state { text-align: center; padding: 40px; color: var(--text-muted); }
+        .empty-state .icon { font-size: 48px; margin-bottom: 12px; }
+        .empty-state p { font-size: 14px; }
+        @media (max-width: 768px) {
+            .navbar { padding: 10px 4%; }
+            .nav-links { display: none; }
+            .bottom-nav { display: flex; }
+            .fab-cart { display: flex; }
+            body { padding-bottom: 80px; }
+            .guest-banner { margin-top: 60px; }
+            .ads-scroll { margin-top: 60px; }
+            .search-section { top: 60px; }
+            .sell-container, .profile-container, .affiliate-container, .builder-container { padding-top: 80px; }
+            .products-grid { gap: 12px; }
+            .product-info { padding: 12px; }
+            .product-title { font-size: 12px; height: 34px; }
+            .product-price { font-size: 16px; }
+            .btn-cart, .btn-contact { padding: 7px; font-size: 11px; }
+            .builder-layout { grid-template-columns: 1fr; }
+            .builder-preview { position: static; }
+            .preview-frame iframe { height: 350px; }
+            .affiliate-container { padding: 80px 16px 30px; }
+            .affiliate-container h1 { font-size: 24px; }
+            .affiliate-grid { grid-template-columns: repeat(2, 1fr); gap: 12px; }
+            .stat-card { padding: 20px 14px; }
+            .stat-value { font-size: 1.8rem; }
+            .affiliate-card { padding: 20px; }
+            .ref-link-box { gap: 10px; }
+            .ref-link-input { min-width: 150px; font-size: 12px; }
+            .copy-btn { padding: 10px 18px; font-size: 13px; }
+            .history-table { font-size: 13px; }
+            .history-table th, .history-table td { padding: 10px; }
+        }
+        @media (max-width: 640px) {
+            .form-row { grid-template-columns: 1fr; }
+            .affiliate-grid { grid-template-columns: 1fr; }
+            .listing-item { flex-direction: column; text-align: center; }
+            .listing-actions { justify-content: center; }
+            .website-card { flex-direction: column; text-align: center; }
+            .website-actions { justify-content: center; }
+            .affiliate-container { padding: 80px 16px 30px; }
+            .affiliate-container h1 { font-size: 22px; }
+            .stat-card { padding: 18px 12px; }
+            .stat-value { font-size: 1.5rem; }
+            .stat-label { font-size: 11px; }
+            .affiliate-card { padding: 18px; border-radius: var(--radius); }
+            .ref-link-box { flex-direction: column; }
+            .ref-link-input { width: 100%; min-width: unset; font-size: 12px; }
+            .copy-btn { width: 100%; }
+            .history-table th, .history-table td { padding: 8px; font-size: 12px; }
+            .withdraw-form input { font-size: 14px; }
+        }
+        @media (min-width: 769px) { .fab-cart { display: none !important; } }
+    </style>
+</head>
+<body>
+    <!-- NAVBAR -->
+    <nav class="navbar" id="navbar">
+        <div class="logo" onclick="showPage('home')">Quinzo</div>
+        <div class="nav-links">
+            <a onclick="showPage('home')" class="nav-link active" id="navHome">Home</a>
+            <a onclick="requireAuthFor('affiliate')" class="nav-link affiliate-link" id="navAffiliate">💎 Earn ₦200</a>
+            <a onclick="requireAuthFor('builder')" class="nav-link builder-link" id="navBuilder">🌐 Builder</a>
+            <a onclick="requireAuthFor('sell')" class="nav-link" id="navSell">Sell</a>
+            <a onclick="requireAuthFor('profile')" class="nav-link" id="navProfile">Profile</a>
+        </div>
+        <div class="nav-actions">
+            <button class="icon-btn" onclick="toggleCart()" aria-label="Cart">
+                <svg viewBox="0 0 24 24"><path d="M6 2L3 9H2v2h2l1.5 9h15L22 9h-2l-3-7H6z"/><circle cx="9" cy="20" r="1.5"/><circle cx="17" cy="20" r="1.5"/></svg>
+                <span class="badge" id="cartBadge" style="display: none;">0</span>
+            </button>
+            <button class="sell-btn" onclick="requireAuthFor('sell')">+ Sell</button>
+            <button class="icon-btn" id="loginNavBtn" onclick="showAuthPage('login')" aria-label="Login">
+                <svg viewBox="0 0 24 24"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10,17 15,12 10,7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>
+            </button>
+            <img src="https://ui-avatars.com/api/?name=User&background=4F8CFF&color=fff&size=80" alt="Profile" class="user-avatar" id="userAvatar" onclick="showPage('profile')" style="display: none;">
+        </div>
+    </nav>
+
+    <div class="guest-banner" id="guestBanner" style="display: none;">
+        <span>👋 Welcome! Browse products freely. Login to buy, sell, or build websites.</span>
+        <button onclick="showAuthPage('login')">Login / Sign Up</button>
+    </div>
+
+    <div class="ads-scroll" id="adsScroll">
+        <div class="scroll-container"><div class="scroll-track" id="adsTrack"></div></div>
+    </div>
+
+    <!-- AUTH PAGES -->
+    <div id="authPages" class="hidden">
+        <div class="auth-container" id="loginPage">
+            <div class="auth-box">
+                <div style="text-align: center; margin-bottom: 32px;">
+                    <div style="font-size: 48px; margin-bottom: 12px;">🛒</div>
+                    <h2 style="font-size: 26px; font-weight: 800; margin-bottom: 6px;">Welcome Back</h2>
+                    <p style="color: var(--text-secondary); font-size: 15px;">Sign in to start buying and selling</p>
+                </div>
+                <div class="error-message" id="loginError"></div>
+                <form id="loginForm">
+                    <div class="form-group"><label>Email Address</label><input type="email" id="loginEmail" placeholder="you@example.com" required></div>
+                    <div class="form-group"><label>Password</label><input type="password" id="loginPassword" placeholder="Enter your password" required></div>
+                    <button type="submit" class="auth-btn" id="loginBtn">Sign In</button>
+                </form>
+                <div style="text-align: center; margin-top: 24px;"><span style="color: var(--text-secondary);">Don't have an account?</span><a onclick="showAuthPage('signup')" style="color: var(--primary); font-weight: 700; cursor: pointer; margin-left: 4px;">Sign Up</a></div>
+                <div style="text-align: center; margin-top: 16px;"><a onclick="continueAsGuest()" style="color: var(--text-muted); font-size: 14px; cursor: pointer; font-weight: 500;">← Continue as guest</a></div>
+            </div>
+        </div>
+        <div class="auth-container hidden" id="signupPage">
+            <div class="auth-box">
+                <div style="text-align: center; margin-bottom: 32px;">
+                    <div style="font-size: 48px; margin-bottom: 12px;">✨</div>
+                    <h2 style="font-size: 26px; font-weight: 800; margin-bottom: 6px;">Create Account</h2>
+                    <p style="color: var(--text-secondary); font-size: 15px;">Join our marketplace community</p>
+                </div>
+                <div class="error-message" id="signupError"></div>
+                <form id="signupForm">
+                    <div class="form-row">
+                        <div class="form-group"><label>Full Name</label><input type="text" id="signupName" placeholder="John Doe" required></div>
+                        <div class="form-group"><label>Phone</label><input type="tel" id="signupPhone" placeholder="+234..." required></div>
+                    </div>
+                    <div class="form-group"><label>Email Address</label><input type="email" id="signupEmail" placeholder="you@example.com" required></div>
+                    <div class="form-row">
+                        <div class="form-group"><label>Password</label><input type="password" id="signupPassword" placeholder="Min 6 characters" required minlength="6"></div>
+                        <div class="form-group"><label>Location</label><input type="text" id="signupLocation" placeholder="City, State" required></div>
+                    </div>
+                    <div class="form-group">
+                        <label>Referral Code <span style="color: #7C3AED; font-size: 12px; font-weight: 600;">— Earn ₦200 for your referrer!</span></label>
+                        <input type="text" id="signupRefCode" placeholder="Enter referral code if you have one" style="border-color: #C4B5FD;">
+                    </div>
+                    <button type="submit" class="auth-btn" id="signupBtn">Create Account</button>
+                </form>
+                <div style="text-align: center; margin-top: 24px;"><span style="color: var(--text-secondary);">Already have an account?</span><a onclick="showAuthPage('login')" style="color: var(--primary); font-weight: 700; cursor: pointer; margin-left: 4px;">Sign In</a></div>
+                <div style="text-align: center; margin-top: 16px;"><a onclick="continueAsGuest()" style="color: var(--text-muted); font-size: 14px; cursor: pointer; font-weight: 500;">← Continue as guest</a></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MAIN APP -->
+    <div id="mainApp">
+        <!-- HOME -->
+        <div id="homePage" class="page">
+            <div class="hero">
+                <h1>Buy & Sell Locally</h1>
+                <p>Discover amazing products from your community</p>
+            </div>
+            <div class="search-section">
+                <div class="search-container">
+                    <span class="search-icon">🔍</span>
+                    <input type="text" class="search-input" placeholder="Search products, categories..." id="searchInput" onkeyup="searchProducts(this.value)">
+                    <button class="search-btn" aria-label="Search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg></button>
+                </div>
+            </div>
+            <div class="category-section">
+                <div class="category-list" id="categoryList">
+                    <button class="category-chip active" onclick="filterCategory('all', this)"><span class="chip-icon">🏠</span> All Products</button>
+                    <button class="category-chip" onclick="filterCategory('electronics', this)"><span class="chip-icon">📱</span> Electronics</button>
+                    <button class="category-chip" onclick="filterCategory('fashion', this)"><span class="chip-icon">👕</span> Fashion</button>
+                    <button class="category-chip" onclick="filterCategory('home', this)"><span class="chip-icon">🏡</span> Home</button>
+                    <button class="category-chip" onclick="filterCategory('vehicles', this)"><span class="chip-icon">🚗</span> Vehicles</button>
+                    <button class="category-chip" onclick="filterCategory('others', this)"><span class="chip-icon">📦</span> Others</button>
+                </div>
+            </div>
+            <div class="products-section">
+                <div class="section-header">
+                    <h2 class="section-title">Fresh Recommendations</h2>
+                    <span class="view-all" onclick="showToast('Coming soon!')">View All →</span>
+                </div>
+                <div class="products-grid" id="productsGrid">
+                    <div class="loading-container" id="loadingContainer">
+                        <div class="loading-spinner"></div>
+                        <div class="loading-text">Loading amazing products...</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- AFFILIATE -->
+        <div id="affiliatePage" class="page hidden">
+            <div class="affiliate-container">
+                <h1 style="margin-bottom: 6px; font-size: 28px; font-weight: 800;">💎 Affiliate Program</h1>
+                <p style="color: var(--text-secondary); margin-bottom: 30px; font-size: 15px;">Earn ₦200 for every friend you refer who signs up!</p>
+                <div class="affiliate-grid">
+                    <div class="stat-card"><div class="stat-value" id="walletBalanceDisplay">₦0</div><div class="stat-label">Wallet Balance</div></div>
+                    <div class="stat-card purple"><div class="stat-value" id="totalEarningsDisplay">₦0</div><div class="stat-label">Total Earnings</div></div>
+                    <div class="stat-card"><div class="stat-value" id="totalReferralsDisplay">0</div><div class="stat-label">Total Referrals</div></div>
+                </div>
+                <div class="affiliate-card">
+                    <h3 style="margin-bottom: 8px; font-size: 18px; font-weight: 700;">🔗 Your Referral Link</h3>
+                    <p style="color: var(--text-secondary); margin-bottom: 14px; font-size: 14px;">Share this link with friends. When they sign up, you earn ₦200!</p>
+                    <div class="ref-link-box">
+                        <input type="text" class="ref-link-input" id="refLinkInput" readonly onclick="this.select()">
+                        <button class="copy-btn" onclick="copyReferralLink()">📋 Copy</button>
+                    </div>
+                    <p style="margin-top: 12px; font-size: 13px; color: var(--text-secondary);">Your Referral Code: <strong id="refCodeDisplay" style="color: #7C3AED; font-weight: 700;">------</strong></p>
+                </div>
+                <div class="affiliate-card">
+                    <h3 style="margin-bottom: 8px; font-size: 18px; font-weight: 700;">💸 Withdraw Earnings</h3>
+                    <p style="color: var(--text-secondary); font-size: 14px; margin-bottom: 16px;">Minimum withdrawal: ₦5,000</p>
+                    <div class="withdraw-form" id="withdrawForm">
+                        <input type="number" id="withdrawAmount" placeholder="Amount (₦)" min="5000">
+                        <input type="text" id="withdrawAccountName" placeholder="Account Name">
+                        <input type="text" id="withdrawBankName" placeholder="Bank Name">
+                        <input type="text" id="withdrawAccountNumber" placeholder="Account Number">
+                        <div class="error-text" id="withdrawError"></div>
+                        <button class="withdraw-btn" id="withdrawSubmitBtn" onclick="submitWithdrawal()">Request Withdrawal</button>
+                    </div>
+                </div>
+                <div class="affiliate-card">
+                    <h3 style="margin-bottom: 16px; font-size: 18px; font-weight: 700;">📋 Withdrawal History</h3>
+                    <div style="overflow-x: auto;">
+                        <table class="history-table" id="withdrawalHistoryTable">
+                            <thead><tr><th>Amount</th><th>Bank</th><th>Account Name</th><th>Date</th><th>Status</th></tr></thead>
+                            <tbody id="withdrawalHistoryBody"><tr><td colspan="5" style="text-align: center; color: var(--text-secondary);">No withdrawal history yet</td></tr></tbody>
+                        </table>
+                    </div>
+                </div>
+                <div class="affiliate-card">
+                    <h3 style="margin-bottom: 16px; font-size: 18px; font-weight: 700;">👥 Referral History</h3>
+                    <div style="overflow-x: auto;">
+                        <table class="history-table" id="referralHistoryTable">
+                            <thead><tr><th>Referred User</th><th>Bonus Earned</th><th>Date</th></tr></thead>
+                            <tbody id="referralHistoryBody"><tr><td colspan="3" style="text-align: center; color: var(--text-secondary);">No referrals yet</td></tr></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- WEBSITE BUILDER -->
+        <div id="builderPage" class="page hidden">
+            <div class="builder-container">
+                <div class="builder-header">
+                    <div style="font-size: 48px; margin-bottom: 8px;">🌐</div>
+                    <h1>Website Builder</h1>
+                    <p>Create your own mini website with text and images — no coding needed!</p>
+                </div>
+                <div class="builder-layout">
+                    <!-- Editor Panel -->
+                    <div class="builder-panel">
+                        <h3>🛠️ Editor</h3>
+                        <div class="builder-section">
+                            <h4>Site Info</h4>
+                            <input type="text" class="builder-input" id="siteTitle" placeholder="Website Title (e.g., My Portfolio)" oninput="updatePreview()">
+                            <input type="text" class="builder-input" id="siteTagline" placeholder="Tagline or subtitle" oninput="updatePreview()">
+                        </div>
+                        <div class="builder-section">
+                            <h4>Hero Section</h4>
+                            <div class="builder-image-upload" id="heroImageUpload" onclick="document.getElementById('heroImageInput').click()">
+                                <img src="" class="builder-image-preview" id="heroImagePreview">
+                                <div class="builder-image-placeholder" id="heroImagePlaceholder"><div class="icon">🖼️</div><div>Click to upload hero image</div></div>
+                                <button type="button" class="builder-remove-img" id="heroRemoveImg" onclick="event.stopPropagation(); removeHeroImage()">×</button>
+                            </div>
+                            <input type="file" id="heroImageInput" accept="image/*" style="display: none;" onchange="handleHeroImage(this)">
+                            <textarea class="builder-textarea" id="heroText" placeholder="Welcome message or description..." oninput="updatePreview()"></textarea>
+                        </div>
+                        <div class="builder-section">
+                            <h4>About Section</h4>
+                            <textarea class="builder-textarea" id="aboutText" placeholder="Tell visitors about yourself or your business..." oninput="updatePreview()"></textarea>
+                        </div>
+                        <div class="builder-section">
+                            <h4>Services / Features</h4>
+                            <input type="text" class="builder-input" id="feature1" placeholder="Feature 1 (e.g., Fast Delivery)" oninput="updatePreview()">
+                            <input type="text" class="builder-input" id="feature2" placeholder="Feature 2 (e.g., Quality Products)" oninput="updatePreview()">
+                            <input type="text" class="builder-input" id="feature3" placeholder="Feature 3 (e.g., 24/7 Support)" oninput="updatePreview()">
+                        </div>
+                        <div class="builder-section">
+                            <h4>Contact</h4>
+                            <input type="text" class="builder-input" id="contactPhone" placeholder="Phone number" oninput="updatePreview()">
+                            <input type="email" class="builder-input" id="contactEmail" placeholder="Email address" oninput="updatePreview()">
+                            <input type="text" class="builder-input" id="contactAddress" placeholder="Address or location" oninput="updatePreview()">
+                        </div>
+                        <div class="builder-section">
+                            <h4>Theme Color</h4>
+                            <div class="builder-color-picker" id="colorPicker">
+                                <div class="color-option active" style="background:#4F8CFF" data-color="#4F8CFF" onclick="selectColor(this)"></div>
+                                <div class="color-option" style="background:#10B981" data-color="#10B981" onclick="selectColor(this)"></div>
+                                <div class="color-option" style="background:#F59E0B" data-color="#F59E0B" onclick="selectColor(this)"></div>
+                                <div class="color-option" style="background:#EF4444" data-color="#EF4444" onclick="selectColor(this)"></div>
+                                <div class="color-option" style="background:#8B5CF6" data-color="#8B5CF6" onclick="selectColor(this)"></div>
+                                <div class="color-option" style="background:#EC4899" data-color="#EC4899" onclick="selectColor(this)"></div>
+                                <div class="color-option" style="background:#06B6D4" data-color="#06B6D4" onclick="selectColor(this)"></div>
+                                <div class="color-option" style="background:#1E293B" data-color="#1E293B" onclick="selectColor(this)"></div>
+                            </div>
+                        </div>
+                        <button class="builder-btn" id="publishSiteBtn" onclick="publishWebsite()">🚀 Publish Website</button>
+                    </div>
+                    <!-- Preview Panel -->
+                    <div class="builder-preview">
+                        <h3>👁️ Live Preview</h3>
+                        <div class="preview-frame" id="previewFrame">
+                            <iframe id="previewIframe" sandbox="allow-scripts"></iframe>
+                        </div>
+                        <div class="preview-link-box" id="previewLinkBox" style="display:none;">
+                            <input type="text" class="preview-link-input" id="siteLinkInput" readonly onclick="this.select()">
+                            <button class="copy-btn" onclick="copySiteLink()">📋 Copy Link</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="my-websites" id="myWebsitesSection" style="display:none;">
+                    <h2>🗂️ My Websites</h2>
+                    <div id="myWebsitesList"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SELL -->
+        <div id="sellPage" class="page hidden">
+            <div class="sell-container">
+                <h1 style="margin-bottom: 30px; font-size: 28px; font-weight: 800;">Sell Your Item</h1>
+                <form id="sellForm">
+                    <div class="image-upload" id="imageUpload" onclick="document.getElementById('productImage').click()">
+                        <img src="" alt="Preview" class="upload-preview" id="imagePreview">
+                        <div class="upload-placeholder" id="uploadPlaceholder"><div style="font-size: 48px;">📷</div><div style="font-weight: 600; color: var(--text-secondary); margin-bottom: 4px;">Click to upload product image</div><small style="color: var(--text-muted);">Max 1MB (base64)</small></div>
+                        <button type="button" class="remove-image" id="removeImage" onclick="event.stopPropagation(); removeProductImage()">×</button>
+                    </div>
+                    <input type="file" id="productImage" accept="image/*" style="display: none;" onchange="handleImageUpload(this)">
+                    <div class="form-group"><label>Product Title *</label><input type="text" id="productTitle" placeholder="e.g., iPhone 14 Pro Max" required></div>
+                    <div class="form-row">
+                        <div class="form-group"><label>Price *</label><input type="number" id="productPrice" step="0.01" placeholder="0.00" required></div>
+                        <div class="form-group"><label>Currency *</label><select id="productCurrency" required><option value="USD">USD ($)</option><option value="NGN">NGN (₦)</option></select></div>
+                    </div>
+                    <div class="form-group"><label>Category *</label><select id="productCategory" required><option value="">Select category</option><option value="electronics">Electronics</option><option value="fashion">Fashion</option><option value="home">Home & Garden</option><option value="vehicles">Vehicles</option><option value="others">Others</option></select></div>
+                    <div class="form-group"><label>Description *</label><textarea id="productDescription" rows="4" placeholder="Describe your product..." required></textarea></div>
+                    <div class="form-group"><label>WhatsApp Number *</label><input type="tel" id="sellerWhatsApp" placeholder="+234..." required></div>
+                    <div class="form-group"><label>Pickup Location *</label><input type="text" id="sellerAddress" placeholder="City, Area" required></div>
+                    <button type="submit" class="auth-btn" id="publishBtn">Publish Listing</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- PROFILE -->
+        <div id="profilePage" class="page hidden">
+            <div class="profile-container">
+                <div style="text-align: center; margin-bottom: 40px;">
+                    <div style="position: relative; width: 100px; height: 100px; margin: 0 auto 15px;">
+                        <img src="https://ui-avatars.com/api/?name=User&background=4F8CFF&color=fff&size=200" alt="Profile" class="profile-avatar" id="profileAvatar">
+                        <div style="position: absolute; bottom: 0; right: 0; width: 32px; height: 32px; background: var(--primary); border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; border: 2px solid white; box-shadow: 0 2px 8px rgba(79,140,255,0.3);" onclick="document.getElementById('avatarInput').click()">
+                            <span style="color: white; font-size: 14px;">📷</span>
+                        </div>
+                        <input type="file" id="avatarInput" accept="image/*" style="display: none;" onchange="handleAvatarUpload(this)">
+                    </div>
+                    <h2 id="profileName" style="font-size: 22px; font-weight: 700;">User</h2>
+                    <p id="profileEmail" style="color: var(--text-secondary); font-size: 14px;">email@example.com</p>
+                </div>
+                <form id="profileForm" style="background: var(--surface); padding: 24px; border-radius: 20px; margin-bottom: 30px; box-shadow: var(--shadow-sm); border: 1px solid var(--border-light);">
+                    <div class="form-group"><label>Display Name</label><input type="text" id="editName" placeholder="Your name"></div>
+                    <div class="form-group"><label>Phone</label><input type="tel" id="editPhone" placeholder="Your phone"></div>
+                    <div class="form-group"><label>Location</label><input type="text" id="editLocation" placeholder="Your location"></div>
+                    <button type="submit" class="auth-btn">Save Changes</button>
+                </form>
+                <div class="my-listings"><h3 style="font-size: 18px; font-weight: 700; margin-bottom: 16px;">My Listings</h3><div id="myListingsContainer"></div></div>
+                <button onclick="logout()" class="auth-btn" style="background: linear-gradient(135deg, #EF4444, #DC2626); margin-top: 20px; box-shadow: 0 4px 12px rgba(239,68,68,0.3);">Logout</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- CART SIDEBAR -->
+    <div class="cart-overlay" id="cartOverlay" onclick="toggleCart()"></div>
+    <div class="cart-sidebar" id="cartSidebar">
+        <div class="cart-header"><h3 class="cart-title">Shopping Cart (<span id="cartCount">0</span>)</h3><button class="close-cart" onclick="toggleCart()">×</button></div>
+        <div class="cart-items" id="cartItems"><p style="text-align: center; padding: 40px; color: var(--text-secondary);">Your cart is empty</p></div>
+        <div class="cart-footer">
+            <div class="cart-total"><span>Total</span><span id="cartTotal">$0.00</span></div>
+            <button class="checkout-btn" onclick="showToast('Checkout coming soon!')">Checkout</button>
+        </div>
+    </div>
+
+    <!-- EDIT MODAL -->
+    <div id="editModal" class="modal">
+        <div class="modal-content">
+            <span class="close-modal" onclick="closeEditModal()">&times;</span>
+            <h3 style="margin-bottom: 20px; font-size: 20px; font-weight: 700;">Edit Product</h3>
+            <form id="editProductForm">
+                <input type="hidden" id="editProductId">
+                <div class="image-upload" id="editImageUpload" onclick="document.getElementById('editProductImage').click()">
+                    <img src="" alt="Preview" class="upload-preview" id="editImagePreview">
+                    <div class="upload-placeholder" id="editUploadPlaceholder"><div style="font-size: 36px; margin-bottom: 8px;">📷</div><div style="color: var(--text-secondary);">Click to change image</div></div>
+                    <button type="button" class="remove-image" id="editRemoveImage" onclick="event.stopPropagation(); removeEditImage()">×</button>
+                </div>
+                <input type="file" id="editProductImage" accept="image/*" style="display: none;" onchange="handleEditImageUpload(this)">
+                <div class="form-group"><label>Title</label><input type="text" id="editTitle" required></div>
+                <div class="form-row"><div class="form-group"><label>Price</label><input type="number" id="editPrice" step="0.01" required></div><div class="form-group"><label>Currency</label><select id="editCurrency"><option value="USD">USD ($)</option><option value="NGN">NGN (₦)</option></select></div></div>
+                <div class="form-group"><label>Category</label><select id="editCategory"><option value="electronics">Electronics</option><option value="fashion">Fashion</option><option value="home">Home & Garden</option><option value="vehicles">Vehicles</option><option value="others">Others</option></select></div>
+                <div class="form-group"><label>Description</label><textarea id="editDescription" rows="4" required></textarea></div>
+                <div class="form-group"><label>WhatsApp</label><input type="tel" id="editWhatsapp" required></div>
+                <div class="form-group"><label>Pickup Location</label><input type="text" id="editAddress" required></div>
+                <button type="submit" class="auth-btn">Update Product</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="toast" id="toast"></div>
+
+    <button class="fab-cart" id="fabCart" onclick="toggleCart()">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2L3 9H2v2h2l1.5 9h15L22 9h-2l-3-7H6z"/><circle cx="9" cy="20" r="1.5"/><circle cx="17" cy="20" r="1.5"/></svg>
+        <span class="fab-badge" id="fabBadge" style="display: none;">0</span>
+    </button>
+
+    <nav class="bottom-nav" id="bottomNav">
+        <button class="bottom-nav-item active" onclick="showPage('home')" id="bottomHome">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9,22 9,12 15,12 15,22"/></svg>
+            Home
+        </button>
+        <button class="bottom-nav-item" onclick="requireAuthFor('sell')" id="bottomSell">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+            Sell
+        </button>
+        <button class="bottom-nav-item" onclick="requireAuthFor('affiliate')" id="bottomAffiliate">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+            Earn
+        </button>
+        <button class="bottom-nav-item" onclick="requireAuthFor('builder')" id="bottomBuilder">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="9" y1="21" x2="9" y2="9"/></svg>
+            Builder
+        </button>
+        <button class="bottom-nav-item" onclick="requireAuthFor('profile')" id="bottomProfile">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+            Profile
+        </button>
+    </nav>
+    
+
+    <script type="module">
+
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+        import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, onAuthStateChanged, updateProfile, signOut } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
+        import { getDatabase, ref, set, push, onValue, query, orderByChild, equalTo, get, child, update, remove } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyBHnae2lJXPoaGwD3yC4f0AOTo0osOE00w",
+            authDomain: "power-81d5e.firebaseapp.com",
+            databaseURL: "https://power-81d5e-default-rtdb.firebaseio.com",
+            projectId: "power-81d5e",
+            storageBucket: "power-81d5e.firebasestorage.app",
+            messagingSenderId: "1012873005832",
+            appId: "1:1012873005832:web:596e4fc5232f84d6f93abd"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getDatabase(app);
+        const { ref: dbRef, set: dbSet, push: dbPush, onValue: dbOnValue, query: dbQuery, orderByChild: dbOrderByChild, get: dbGet, child: dbChild, update: dbUpdate, remove: dbRemove } = { ref, set, push, onValue, query, orderByChild, get, child, update, remove };
+
+        /* ===== FRIENDLY ERROR MESSAGES ===== */
+        function friendlyError(errorCode, defaultMsg) {
+            const map = {
+                'auth/user-not-found': 'No account found with this email. Please sign up first.',
+                'auth/wrong-password': 'Incorrect password. Please try again.',
+                'auth/invalid-email': 'Please enter a valid email address.',
+                'auth/email-already-in-use': 'This email is already registered. Try signing in instead.',
+                'auth/weak-password': 'Password is too weak. Use at least 6 characters.',
+                'auth/invalid-credential': 'Invalid email or password. Please check and try again.',
+                'auth/too-many-requests': 'Too many failed attempts. Please wait a moment and try again.',
+                'auth/network-request-failed': 'Connection error. Please check your internet and try again.',
+                'auth/user-disabled': 'This account has been disabled. Contact support for help.',
+                'auth/requires-recent-login': 'Please sign in again to complete this action.',
+                'auth/invalid-verification-code': 'Invalid verification code. Please try again.',
+                'auth/invalid-verification-id': 'Verification failed. Please restart the process.',
+                'auth/popup-closed-by-user': 'Sign-in was cancelled. Please try again.',
+                'auth/cancelled-popup-request': 'Sign-in popup was closed. Please try again.',
+                'auth/popup-blocked': 'Popup was blocked. Please allow popups for this site.',
+                'auth/operation-not-allowed': 'This sign-in method is not enabled. Contact support.',
+                'auth/account-exists-with-different-credential': 'An account already exists with this email using a different sign-in method.',
+                'auth/timeout': 'Request timed out. Please check your connection and try again.',
+                'auth/internal-error': 'Something went wrong on our end. Please try again later.',
+                'PERMISSION_DENIED': 'You don\'t have permission to do this. Please sign in.',
+                'NETWORK_ERROR': 'Network error. Please check your internet connection.',
+                'DISCONNECTED': 'You appear to be offline. Please check your connection.'
+            };
+            return map[errorCode] || map[defaultMsg] || defaultMsg || 'Something went wrong. Please try again.';
+        }
+
+        let deferredPrompt;
+        window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); deferredPrompt = e; });
+
+        async function installApp() {
+            if (deferredPrompt) {
+                deferredPrompt.prompt();
+                const { outcome } = await deferredPrompt.userChoice;
+                if (outcome === 'accepted') showToast('App installed!');
+                deferredPrompt = null;
+            } else showToast('Add to home screen manually.');
+        }
+
+        function initAdsScroll() {
+            const track = document.getElementById('adsTrack');
+            const ads = [
+                { type: 'product', icon: '📱', title: 'Latest Smartphones', discount: '-20%' },
+                { type: 'product', icon: '👗', title: 'Summer Fashion Sale', discount: 'Up to 50%' },
+                { type: 'product', icon: '⌚', title: 'Smart Watches', discount: 'Limited Offer' },
+                { type: 'install', icon: '📲', title: 'Get the App', description: 'Install Quinzo on your phone' }
+            ];
+            const duplicated = [...ads, ...ads, ...ads, ...ads];
+            track.innerHTML = duplicated.map(ad => {
+                if (ad.type === 'install') {
+                    return `<div class="ad-card" style="background: linear-gradient(135deg, #FF9800, #FF5722); color: white;"><div class="ad-icon">${ad.icon}</div><div class="ad-title">${ad.title}</div><div style="font-size: 13px; opacity: 0.9;">${ad.description}</div><button class="install-btn" onclick="installApp()">Install Now</button></div>`;
+                } else {
+                    return `<div class="ad-card"><div class="ad-icon">${ad.icon}</div><div class="ad-title">${ad.title}</div><div class="ad-discount">${ad.discount}</div><small style="color: var(--primary); font-weight: 600; margin-top: 6px;">Shop now →</small></div>`;
+                }
+            }).join('');
+        }
+
+        let currentUser = null;
+        let userData = null;
+        let allProducts = [];
+        let cartItems = [];
+        let currentProductImageBase64 = null;
+        let currentAvatarBase64 = null;
+        let userLikes = [];
+        let userProducts = [];
+        let isGuestMode = false;
+        let userReferralCode = null;
+        let userAffiliateCode = null;
+        let currentCategory = 'all';
+
+        window.showToast = (msg) => {
+            const toast = document.getElementById('toast');
+            toast.textContent = msg;
+            toast.classList.add('show');
+            setTimeout(() => toast.classList.remove('show'), 3000);
+        };
+
+        function showLoading() {
+            const grid = document.getElementById('productsGrid');
+            const skeletonCount = window.innerWidth > 1024 ? 8 : (window.innerWidth > 640 ? 6 : 4);
+            let skeletonHTML = '';
+            for (let i = 0; i < skeletonCount; i++) {
+                skeletonHTML += `<div class="skeleton-card"><div class="skeleton-image"></div><div class="skeleton-content"><div class="skeleton-line"></div><div class="skeleton-line short"></div></div></div>`;
+            }
+            grid.innerHTML = `<div class="loading-container" style="grid-column: 1 / -1;"><div class="loading-spinner"></div><div class="loading-text">Loading amazing products...</div></div><div class="skeleton-grid" style="display: contents;">${skeletonHTML}</div>`;
+        }
+
+        window.signUp = async (email, password, displayName, phone, location, referralCode = '') => {
+            try {
+                const userCredential = await createUserWithEmailAndPassword(auth, email, password);
+                const user = userCredential.user;
+                const myRefCode = 'REF' + Math.random().toString(36).substring(2, 10).toUpperCase();
+                const myAffCode = 'AFF' + Math.random().toString(36).substring(2, 10).toUpperCase();
+                await updateProfile(user, { displayName });
+                const userDataObj = { email, displayName, phone, location, referralCode: myRefCode, affiliateCode: myAffCode, wallet: 0, totalEarnings: 0, createdAt: Date.now(), isSeller: true };
+                await dbSet(dbRef(db, 'users/' + user.uid), userDataObj);
+                if (referralCode && referralCode.trim() !== '') await processReferral(user.uid, referralCode.trim().toUpperCase());
+                return { success: true, user };
+            } catch (error) {
+                return { success: false, error: friendlyError(error.code, error.message) };
+            }
+        };
+
+        async function processReferral(newUserId, referralCode) {
+            try {
+                if (!referralCode || referralCode.trim() === '') return;
+                referralCode = referralCode.trim().toUpperCase();
+                const newUserSnap = await dbGet(dbRef(db, 'users/' + newUserId));
+                if (newUserSnap.exists() && newUserSnap.val().referralCode === referralCode) { console.log('Self-referral prevented'); return; }
+                const usersQuery = dbQuery(dbRef(db, 'users'), dbOrderByChild('referralCode'), equalTo(referralCode));
+                const snapshot = await dbGet(usersQuery);
+                if (snapshot.exists()) {
+                    const users = snapshot.val();
+                    const referrerId = Object.keys(users)[0];
+                    if (referrerId === newUserId) { console.log('Self-referral prevented'); return; }
+                    const existingRefSnap = await dbGet(dbRef(db, `referrals/${referrerId}/${newUserId}`));
+                    if (existingRefSnap.exists()) { console.log('Duplicate referral prevented'); return; }
+                    const newUserEmail = newUserSnap.exists() ? (newUserSnap.val().email || '') : '';
+                    await dbSet(dbRef(db, `referrals/${referrerId}/${newUserId}`), { referredUserId: newUserId, referredUserEmail: newUserEmail, bonusAmount: 200, timestamp: Date.now() });
+                    const referrerSnap = await dbGet(dbRef(db, 'users/' + referrerId));
+                    if (referrerSnap.exists()) {
+                        const referrerData = referrerSnap.val();
+                        const newWallet = (referrerData.wallet || 0) + 200;
+                        const newEarnings = (referrerData.totalEarnings || 0) + 200;
+                        await dbUpdate(dbRef(db, 'users/' + referrerId), { wallet: newWallet, totalEarnings: newEarnings });
+                        const earningRef = dbPush(dbRef(db, 'affiliate_earnings'));
+                        await dbSet(earningRef, { userId: referrerId, amount: 200, type: 'referral', fromUserId: newUserId, timestamp: Date.now() });
+                        console.log('Referral bonus credited: ₦200 to', referrerId);
+                    }
+                } else {
+                    console.log('Referral code not found:', referralCode);
+                }
+            } catch (error) { console.error('Referral processing error:', error); }
+        }
+
+        window.signIn = async (email, password) => {
+            try { const userCredential = await signInWithEmailAndPassword(auth, email, password); return { success: true, user: userCredential.user }; }
+            catch (error) { return { success: false, error: friendlyError(error.code, error.message) }; }
+        };
+
+        window.logOut = async () => { await signOut(auth); return { success: true }; };
+
+        window.getUserData = async (userId) => {
+            try {
+                const snapshot = await dbGet(dbChild(dbRef(db), `users/${userId}`));
+                if (snapshot.exists()) return { success: true, data: snapshot.val() };
+                return { success: false, error: 'User not found' };
+            } catch (error) { return { success: false, error: friendlyError(error.code, error.message) }; }
+        };
+
+        window.updateUserProfile = async (updates) => {
+            const user = auth.currentUser;
+            if (!user) return { success: false, error: 'Please sign in first.' };
+            try {
+                await dbUpdate(dbRef(db, `users/${user.uid}`), updates);
+                if (updates.displayName) await updateProfile(user, { displayName: updates.displayName });
+                return { success: true };
+            } catch (error) { return { success: false, error: friendlyError(error.code, error.message) }; }
+        };
+
+        window.addProduct = async (productData) => {
+            const user = auth.currentUser;
+            if (!user) return { success: false, error: 'Please sign in to list products.' };
+            try {
+                const productRef = dbPush(dbRef(db, 'products'));
+                await dbSet(productRef, { ...productData, sellerId: user.uid, sellerName: user.displayName || 'Anonymous', createdAt: Date.now(), status: 'active', likes: 0 });
+                await dbSet(dbRef(db, `userProducts/${user.uid}/${productRef.key}`), true);
+                return { success: true, productId: productRef.key };
+            } catch (error) { return { success: false, error: friendlyError(error.code, error.message) }; }
+        };
+
+        window.updateProduct = async (productId, updatedData) => {
+            try { await dbUpdate(dbRef(db, `products/${productId}`), updatedData); return { success: true }; }
+            catch (error) { return { success: false, error: friendlyError(error.code, error.message) }; }
+        };
+
+        window.deleteProduct = async (productId) => {
+            const user = auth.currentUser;
+            if (!user) return { success: false, error: 'Please sign in first.' };
+            try {
+                await dbRemove(dbRef(db, `products/${productId}`));
+                await dbRemove(dbRef(db, `userProducts/${user.uid}/${productId}`));
+                await dbRemove(dbRef(db, `likes/${productId}`));
+                return { success: true };
+            } catch (error) { return { success: false, error: friendlyError(error.code, error.message) }; }
+        };
+
+        window.listenToProducts = (callback) => {
+            showLoading();
+            const productsRef = dbQuery(dbRef(db, 'products'), dbOrderByChild('createdAt'));
+            dbOnValue(productsRef, (snapshot) => {
+                const list = [];
+                snapshot.forEach((child) => { list.unshift({ id: child.key, ...child.val() }); });
+                callback(list);
+                allProducts = list;
+                if (currentUser) loadUserProducts();
+            }, (error) => {
+                console.error('Products load error:', error);
+                showToast(friendlyError(error.code, 'Failed to load products. Please check your connection.'));
+            });
+        };
+
+        window.toggleLike = async (productId) => {
+            const user = auth.currentUser;
+            if (!user) return { success: false, error: 'Please sign in to like products.' };
+            try {
+                const likeRef = dbRef(db, `likes/${productId}/${user.uid}`);
+                const snapshot = await dbGet(likeRef);
+                if (snapshot.exists()) {
+                    await dbRemove(likeRef);
+                    const currentLikes = (await dbGet(dbRef(db, `products/${productId}/likes`))).val() || 0;
+                    await dbUpdate(dbRef(db, `products/${productId}`), { likes: currentLikes - 1 });
+                    return { success: true, liked: false };
+                } else {
+                    await dbSet(likeRef, { timestamp: Date.now() });
+                    const currentLikes = (await dbGet(dbRef(db, `products/${productId}/likes`))).val() || 0;
+                    await dbUpdate(dbRef(db, `products/${productId}`), { likes: currentLikes + 1 });
+                    return { success: true, liked: true };
+                }
+            } catch (error) { return { success: false, error: friendlyError(error.code, error.message) }; }
+        };
+
+        window.addToCart = async (product) => {
+            const user = auth.currentUser;
+            if (!user) return { success: false, error: 'Please sign in to add to cart.' };
+            try {
+                const cartRef = dbPush(dbRef(db, `carts/${user.uid}`));
+                await dbSet(cartRef, { ...product, addedAt: Date.now(), quantity: 1 });
+                return { success: true };
+            } catch (error) { return { success: false, error: friendlyError(error.code, error.message) }; }
+        };
+
+        window.listenToCart = (callback) => {
+            const user = auth.currentUser;
+            if (!user) return;
+            const cartRef = dbRef(db, `carts/${user.uid}`);
+            dbOnValue(cartRef, (snapshot) => {
+                const items = [];
+                snapshot.forEach((child) => items.push({ id: child.key, ...child.val() }));
+                callback(items);
+                cartItems = items;
+                renderCart();
+            }, (error) => {
+                showToast(friendlyError(error.code, 'Failed to load cart. Please try again.'));
+            });
+        };
+
+        window.removeFromCart = async (itemId) => {
+            const user = auth.currentUser;
+            if (!user) return { success: false };
+            await dbRemove(dbRef(db, `carts/${user.uid}/${itemId}`));
+            return { success: true };
+        };
+
+        window.updateCartQuantity = async (itemId, quantity) => {
+            const user = auth.currentUser;
+            if (!user) return { success: false };
+            await dbUpdate(dbRef(db, `carts/${user.uid}/${itemId}`), { quantity });
+            return { success: true };
+        };
+
+        async function loadAffiliateData() {
+            if (!currentUser) return;
+            try {
+                const userSnap = await dbGet(dbRef(db, 'users/' + currentUser.uid));
+                if (!userSnap.exists()) {
+                    console.log('User data not found for affiliate');
+                    return;
+                }
+                const userDataVal = userSnap.val();
+                userReferralCode = userDataVal.referralCode || '';
+                userAffiliateCode = userDataVal.affiliateCode || '';
+                const wallet = userDataVal.wallet || 0;
+                const earnings = userDataVal.totalEarnings || 0;
+                document.getElementById('walletBalanceDisplay').textContent = '₦' + wallet.toLocaleString();
+                document.getElementById('totalEarningsDisplay').textContent = '₦' + earnings.toLocaleString();
+                document.getElementById('refCodeDisplay').textContent = userReferralCode || '------';
+                const refLink = `${window.location.origin}${window.location.pathname}?ref=${userReferralCode}`;
+                document.getElementById('refLinkInput').value = refLink;
+                // Load referrals
+                const refsSnap = await dbGet(dbRef(db, 'referrals/' + currentUser.uid));
+                let refCount = 0;
+                const referralRows = [];
+                if (refsSnap.exists()) {
+                    const refs = refsSnap.val();
+                    refCount = Object.keys(refs).length;
+                    for (const [key, val] of Object.entries(refs)) {
+                        referralRows.push({ user: val.referredUserEmail || 'User', bonus: val.bonusAmount || 200, date: val.timestamp ? new Date(val.timestamp).toLocaleDateString() : 'N/A' });
+                    }
+                }
+                document.getElementById('totalReferralsDisplay').textContent = refCount;
+                const refBody = document.getElementById('referralHistoryBody');
+                if (referralRows.length > 0) {
+                    refBody.innerHTML = referralRows.map(r => `<tr><td>${escapeHtml(r.user)}</td><td>₦${r.bonus}</td><td>${r.date}</td></tr>`).join('');
+                } else refBody.innerHTML = '<tr><td colspan="3" style="text-align: center; color: var(--text-secondary);">No referrals yet</td></tr>';
+                // Load withdrawals
+                const withdrawalsQuery = dbQuery(dbRef(db, 'withdrawal_requests'), dbOrderByChild('userId'), equalTo(currentUser.uid));
+                const withdrawalsSnap = await dbGet(withdrawalsQuery);
+                const wBody = document.getElementById('withdrawalHistoryBody');
+                if (withdrawalsSnap.exists()) {
+                    const withdrawals = withdrawalsSnap.val();
+                    const wRows = Object.values(withdrawals).sort((a,b) => (b.timestamp || 0) - (a.timestamp || 0)).map(w => `<tr><td>₦${(w.amount || 0).toLocaleString()}</td><td>${escapeHtml(w.bankName || '')}</td><td>${escapeHtml(w.accountName || '')}</td><td>${w.timestamp ? new Date(w.timestamp).toLocaleDateString() : 'N/A'}</td><td><span class="status-badge status-${w.status || 'pending'}">${w.status || 'pending'}</span></td></tr>`);
+                    wBody.innerHTML = wRows.join('');
+                } else wBody.innerHTML = '<tr><td colspan="5" style="text-align: center; color: var(--text-secondary);">No withdrawal history yet</td></tr>';
+            } catch (error) {
+                console.error('Load affiliate data error:', error);
+                showToast(friendlyError(error.code, 'Failed to load affiliate data. Please refresh.'));
+            }
+        }
+
+        window.copyReferralLink = () => {
+            const input = document.getElementById('refLinkInput');
+            input.select();
+            try {
+                navigator.clipboard.writeText(input.value).then(() => {
+                    showToast('Referral link copied!');
+                }).catch(() => {
+                    document.execCommand('copy');
+                    showToast('Referral link copied!');
+                });
+            } catch (e) {
+                document.execCommand('copy');
+                showToast('Referral link copied!');
+            }
+        };
+
+        window.submitWithdrawal = async () => {
+            if (!currentUser) { showToast('Please sign in first'); return; }
+            const amount = parseInt(document.getElementById('withdrawAmount').value);
+            const accountName = document.getElementById('withdrawAccountName').value.trim();
+            const bankName = document.getElementById('withdrawBankName').value.trim();
+            const accountNumber = document.getElementById('withdrawAccountNumber').value.trim();
+            const errorDiv = document.getElementById('withdrawError');
+            errorDiv.textContent = '';
+            if (!amount || amount < 5000) { errorDiv.textContent = 'Minimum withdrawal amount is ₦5,000'; return; }
+            if (!accountName || !bankName || !accountNumber) { errorDiv.textContent = 'Please fill in all bank details'; return; }
+            const userSnap = await dbGet(dbRef(db, 'users/' + currentUser.uid));
+            if (!userSnap.exists()) return;
+            const userDataVal = userSnap.val();
+            const wallet = userDataVal.wallet || 0;
+            if (amount > wallet) { errorDiv.textContent = 'Insufficient balance'; return; }
+            const btn = document.getElementById('withdrawSubmitBtn');
+            btn.disabled = true; btn.textContent = 'Processing...';
+            try {
+                const withdrawRef = dbPush(dbRef(db, 'withdrawal_requests'));
+                const withdrawalData = { userId: currentUser.uid, userName: userDataVal.displayName || currentUser.displayName || 'User', userEmail: currentUser.email, amount: amount, accountName: accountName, bankName: bankName, accountNumber: accountNumber, status: 'pending', timestamp: Date.now() };
+                await dbSet(withdrawRef, withdrawalData);
+                await dbUpdate(dbRef(db, 'users/' + currentUser.uid), { wallet: wallet - amount });
+                console.log('📧 WITHDRAWAL EMAIL TO: marketcirclekanis1@gmail.com');
+                console.log('================================');
+                console.log('User Name:', withdrawalData.userName);
+                console.log('User Email:', withdrawalData.userEmail);
+                console.log('Withdrawal Amount: ₦' + amount.toLocaleString());
+                console.log('Account Name:', accountName);
+                console.log('Bank Name:', bankName);
+                console.log('Account Number:', accountNumber);
+                console.log('Date:', new Date().toLocaleString());
+                console.log('================================');
+                showToast('Withdrawal request submitted!');
+                document.getElementById('withdrawAmount').value = '';
+                document.getElementById('withdrawAccountName').value = '';
+                document.getElementById('withdrawBankName').value = '';
+                document.getElementById('withdrawAccountNumber').value = '';
+                await loadAffiliateData();
+            } catch (error) { errorDiv.textContent = friendlyError(error.code, 'Failed to submit withdrawal.'); }
+            finally { btn.disabled = false; btn.textContent = 'Request Withdrawal'; }
+        };
+
+        function formatPrice(price, currency) {
+            const symbol = currency === 'NGN' ? '₦' : '$';
+            return symbol + price.toFixed(2);
+        }
+
+        function renderProducts(productsToRender) {
+            const grid = document.getElementById('productsGrid');
+            if (!productsToRender.length) {
+                grid.innerHTML = '<p style="text-align: center; grid-column: 1/-1; padding: 40px; color: var(--text-secondary);">No products found. Be the first to sell!</p>';
+                return;
+            }
+            grid.innerHTML = productsToRender.map(product => {
+                const isLiked = userLikes.includes(product.id);
+                const whatsappNum = product.whatsapp?.replace(/[^0-9]/g, '') || '';
+                const message = encodeURIComponent(`Hi! I'm interested in "${product.title}" for ${formatPrice(product.price, product.currency)}. Is it available?`);
+                const whatsappLink = whatsappNum ? `https://wa.me/${whatsappNum}?text=${message}` : '#';
+                const priceDisplay = formatPrice(product.price, product.currency);
+                const rating = (product.rating || (Math.random() * 2 + 3)).toFixed(1);
+                const stock = Math.floor(Math.random() * 20) + 1;
+                return `<div class="product-card">
+                    <div class="product-image-container">
+                        <img src="${product.image || 'https://ui-avatars.com/api/?name=' + encodeURIComponent(product.title?.substring(0,2) || 'P') + '&background=4F8CFF&color=fff&size=400'}" alt="${escapeHtml(product.title)}" class="product-image" loading="lazy">
+                        <span class="product-badge">${escapeHtml(product.category)}</span>
+                        <button class="like-btn ${isLiked ? 'liked' : ''}" onclick="event.stopPropagation(); handleLike('${product.id}', this)">
+                            <svg viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+                        </button>
+                    </div>
+                    <div class="product-info">
+                        <h3 class="product-title">${escapeHtml(product.title)}</h3>
+                        <div class="product-price">${priceDisplay}</div>
+                        <div class="product-meta">
+                            <span class="rating">⭐ ${rating}</span>
+                            <span class="stock-badge">${stock} left</span>
+                        </div>
+                        <div class="action-buttons">
+                            <button class="btn-cart" onclick="event.stopPropagation(); handleAddToCart('${product.id}')">🛒 Cart</button>
+                            ${whatsappNum ? `<a href="${whatsappLink}" target="_blank" class="btn-contact">💬 Chat</a>` : '<button class="btn-contact" disabled style="opacity:0.5; cursor:not-allowed;">No Chat</button>'}
+                        </div>
+                    </div>
+                </div>`;
+            }).join('');
+        }
+
+        function renderCart() {
+            const container = document.getElementById('cartItems');
+            const countEl = document.getElementById('cartCount');
+            const totalEl = document.getElementById('cartTotal');
+            const badge = document.getElementById('cartBadge');
+            const fabBadge = document.getElementById('fabBadge');
+            if (!cartItems.length) {
+                container.innerHTML = '<p style="text-align: center; padding: 40px; color: var(--text-secondary);">Your cart is empty</p>';
+                countEl.textContent = '0'; totalEl.textContent = '';
+                badge.style.display = 'none'; fabBadge.style.display = 'none';
+                return;
+            }
+            // Group totals by currency for mixed-currency carts
+            const totalsByCurrency = {};
+            cartItems.forEach(item => {
+                const curr = item.currency || 'USD';
+                if (!totalsByCurrency[curr]) totalsByCurrency[curr] = 0;
+                totalsByCurrency[curr] += (item.price * item.quantity);
+            });
+            const totalText = Object.entries(totalsByCurrency).map(([curr, total]) => formatPrice(total, curr)).join(' + ');
+            const totalQty = cartItems.reduce((s, i) => s + i.quantity, 0);
+            countEl.textContent = totalQty;
+            totalEl.textContent = totalText;
+            badge.textContent = totalQty; badge.style.display = 'flex';
+            fabBadge.textContent = totalQty; fabBadge.style.display = 'flex';
+            container.innerHTML = cartItems.map(item => `<div class="cart-item">
+                <img src="${item.image}" class="cart-item-image" onerror="this.src='https://ui-avatars.com/api/?name=P&background=4F8CFF&color=fff&size=100'">
+                <div class="cart-item-details">
+                    <div class="cart-item-title">${escapeHtml(item.title)}</div>
+                    <div class="cart-item-price">${formatPrice(item.price, item.currency)} <span style="color:var(--text-muted);font-size:12px;font-weight:500">(${item.quantity}x)</span></div>
+                    <div style="display: flex; justify-content: space-between;">
+                        <div class="quantity-control">
+                            <button class="qty-btn" onclick="updateQuantity('${item.id}', -1)">−</button>
+                            <span style="font-weight: 700; min-width: 20px; text-align: center;">${item.quantity}</span>
+                            <button class="qty-btn" onclick="updateQuantity('${item.id}', 1)">+</button>
+                        </div>
+                        <span class="remove-item" onclick="removeItem('${item.id}')">Remove</span>
+                    </div>
+                </div>
+            </div>`).join('');
+        }
+
+        function loadUserProducts() {
+            if (!currentUser) return;
+            const userProductsRef = dbRef(db, `userProducts/${currentUser.uid}`);
+            dbOnValue(userProductsRef, (snapshot) => {
+                const productIds = [];
+                snapshot.forEach((child) => productIds.push(child.key));
+                const myProducts = allProducts.filter(p => productIds.includes(p.id));
+                renderMyListings(myProducts);
+            });
+        }
+
+        function renderMyListings(products) {
+            const container = document.getElementById('myListingsContainer');
+            if (!products.length) { container.innerHTML = '<p style="color: var(--text-secondary); text-align: center; padding: 20px;">You haven\'t listed any products yet.</p>'; return; }
+            container.innerHTML = products.map(product => `<div class="listing-item">
+                <img src="${product.image || 'https://ui-avatars.com/api/?name=' + encodeURIComponent(product.title?.substring(0,2) || 'P') + '&background=4F8CFF&color=fff&size=100'}" class="listing-image">
+                <div class="listing-info">
+                    <div class="listing-title">${escapeHtml(product.title)}</div>
+                    <div class="listing-price">${formatPrice(product.price, product.currency)}</div>
+                    <div class="listing-meta">${escapeHtml(product.category)} • ${new Date(product.createdAt).toLocaleDateString()}</div>
+                </div>
+                <div class="listing-actions">
+                    <button class="edit-btn" onclick="openEditModal('${product.id}')">Edit</button>
+                    <button class="delete-btn" onclick="deleteListing('${product.id}')">Delete</button>
+                </div>
+            </div>`).join('');
+        }
+
+        window.deleteListing = async (productId) => {
+            if (confirm('Are you sure you want to delete this product?')) {
+                const result = await window.deleteProduct(productId);
+                if (result.success) { showToast('Product deleted'); loadUserProducts(); }
+                else showToast(result.error);
+            }
+        };
+
+        let currentEditProductId = null;
+        let currentEditImageBase64 = null;
+
+        window.openEditModal = async (productId) => {
+            const product = allProducts.find(p => p.id === productId);
+            if (!product) return;
+            currentEditProductId = productId;
+            document.getElementById('editTitle').value = product.title;
+            document.getElementById('editPrice').value = product.price;
+            document.getElementById('editCurrency').value = product.currency || 'USD';
+            document.getElementById('editCategory').value = product.category;
+            document.getElementById('editDescription').value = product.description;
+            document.getElementById('editWhatsapp').value = product.whatsapp || '';
+            document.getElementById('editAddress').value = product.address || '';
+            currentEditImageBase64 = product.image || null;
+            if (currentEditImageBase64) {
+                document.getElementById('editImagePreview').src = currentEditImageBase64;
+                document.getElementById('editImagePreview').classList.add('show');
+                document.getElementById('editUploadPlaceholder').classList.add('hidden');
+                document.getElementById('editImageUpload').classList.add('has-image');
+                document.getElementById('editRemoveImage').style.display = 'flex';
+            } else {
+                document.getElementById('editImagePreview').classList.remove('show');
+                document.getElementById('editUploadPlaceholder').classList.remove('hidden');
+                document.getElementById('editImageUpload').classList.remove('has-image');
+                document.getElementById('editRemoveImage').style.display = 'none';
+            }
+            document.getElementById('editModal').classList.add('active');
+        };
+
+        window.closeEditModal = () => { document.getElementById('editModal').classList.remove('active'); };
+
+        window.handleEditImageUpload = (input) => {
+            const file = input.files[0];
+            if (!file) return;
+            if (file.size > 1024 * 1024) { showToast('Image too large. Max 1MB.'); return; }
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                currentEditImageBase64 = e.target.result;
+                document.getElementById('editImagePreview').src = currentEditImageBase64;
+                document.getElementById('editImagePreview').classList.add('show');
+                document.getElementById('editUploadPlaceholder').classList.add('hidden');
+                document.getElementById('editImageUpload').classList.add('has-image');
+                document.getElementById('editRemoveImage').style.display = 'flex';
+            };
+            reader.readAsDataURL(file);
+        };
+
+        window.removeEditImage = () => {
+            currentEditImageBase64 = null;
+            document.getElementById('editProductImage').value = '';
+            document.getElementById('editImagePreview').src = '';
+            document.getElementById('editImagePreview').classList.remove('show');
+            document.getElementById('editUploadPlaceholder').classList.remove('hidden');
+            document.getElementById('editImageUpload').classList.remove('has-image');
+            document.getElementById('editRemoveImage').style.display = 'none';
+        };
+
+        document.getElementById('editProductForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const updatedData = { title: document.getElementById('editTitle').value, price: parseFloat(document.getElementById('editPrice').value), currency: document.getElementById('editCurrency').value, category: document.getElementById('editCategory').value, description: document.getElementById('editDescription').value, whatsapp: document.getElementById('editWhatsapp').value, address: document.getElementById('editAddress').value, image: currentEditImageBase64 || null, updatedAt: Date.now() };
+            const result = await window.updateProduct(currentEditProductId, updatedData);
+            if (result.success) { showToast('Product updated'); closeEditModal(); loadUserProducts(); }
+            else showToast(result.error);
+        });
+
+        function updateUIForAuth(user) {
+            currentUser = user;
+            const guestBanner = document.getElementById('guestBanner');
+            const loginNavBtn = document.getElementById('loginNavBtn');
+            const userAvatar = document.getElementById('userAvatar');
+            if (user) {
+                isGuestMode = false;
+                guestBanner.style.display = 'none';
+                loginNavBtn.style.display = 'none';
+                userAvatar.style.display = 'block';
+                document.getElementById('authPages').classList.add('hidden');
+                document.getElementById('mainApp').classList.remove('hidden');
+                document.getElementById('adsScroll').style.display = 'block';
+                document.getElementById('adsScroll').style.marginTop = '70px';
+                showPage('home');
+                loadUserData();
+                loadCart();
+                loadUserLikes();
+                loadUserProducts();
+                loadAffiliateData();
+                loadMyWebsites();
+            } else {
+                isGuestMode = true;
+                guestBanner.style.display = 'flex';
+                loginNavBtn.style.display = 'flex';
+                userAvatar.style.display = 'none';
+                document.getElementById('authPages').classList.add('hidden');
+                document.getElementById('mainApp').classList.remove('hidden');
+                document.getElementById('adsScroll').style.display = 'block';
+                document.getElementById('adsScroll').style.marginTop = '0';
+                showPage('home');
+            }
+        }
+
+        window.requireAuthFor = (page) => {
+            if (!currentUser) { showToast('Please login to access this'); showAuthPage('login'); sessionStorage.setItem('intendedPage', page); }
+            else { showPage(page); if (page === 'affiliate') loadAffiliateData(); if (page === 'builder') { updatePreview(); loadMyWebsites(); } }
+        };
+
+        window.continueAsGuest = () => {
+            document.getElementById('authPages').classList.add('hidden');
+            document.getElementById('mainApp').classList.remove('hidden');
+            document.getElementById('guestBanner').style.display = 'flex';
+            showPage('home');
+        };
+
+        async function loadUserData() {
+            if (!currentUser) return;
+            const result = await window.getUserData(currentUser.uid);
+            if (result.success) {
+                userData = result.data;
+                document.getElementById('profileName').textContent = userData.displayName;
+                document.getElementById('profileEmail').textContent = currentUser.email;
+                document.getElementById('editName').value = userData.displayName || '';
+                document.getElementById('editPhone').value = userData.phone || '';
+                document.getElementById('editLocation').value = userData.location || '';
+                userReferralCode = userData.referralCode || '';
+                userAffiliateCode = userData.affiliateCode || '';
+                if (userData.avatar) {
+                    document.getElementById('userAvatar').src = userData.avatar;
+                    document.getElementById('profileAvatar').src = userData.avatar;
+                    currentAvatarBase64 = userData.avatar;
+                } else {
+                    document.getElementById('userAvatar').src = 'https://ui-avatars.com/api/?name=' + encodeURIComponent(userData.displayName || 'User') + '&background=4F8CFF&color=fff&size=80';
+                    document.getElementById('profileAvatar').src = 'https://ui-avatars.com/api/?name=' + encodeURIComponent(userData.displayName || 'User') + '&background=4F8CFF&color=fff&size=200';
+                }
+            }
+        }
+
+        async function loadUserLikes() {
+            if (!currentUser) return;
+            const likesRef = dbRef(db, `likes`);
+            dbOnValue(likesRef, (snapshot) => {
+                const likes = [];
+                snapshot.forEach((productSnap) => { productSnap.forEach((userSnap) => { if (userSnap.key === currentUser.uid) likes.push(productSnap.key); }); });
+                userLikes = likes;
+                renderProducts(allProducts);
+            });
+        }
+
+        function loadProducts() {
+            window.listenToProducts((newProducts) => {
+                allProducts = newProducts;
+                renderProducts(allProducts);
+                if (currentUser) loadUserProducts();
+            });
+        }
+
+        document.getElementById('loginForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const btn = document.getElementById('loginBtn');
+            btn.disabled = true; btn.textContent = 'Signing in...';
+            const result = await window.signIn(loginEmail.value, loginPassword.value);
+            if (!result.success) {
+                const errDiv = document.getElementById('loginError');
+                errDiv.textContent = result.error; errDiv.classList.add('show');
+                btn.disabled = false; btn.textContent = 'Sign In';
+            } else {
+                const intendedPage = sessionStorage.getItem('intendedPage');
+                if (intendedPage) { sessionStorage.removeItem('intendedPage'); showPage(intendedPage); }
+            }
+        });
+
+        document.getElementById('signupForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const btn = document.getElementById('signupBtn');
+            btn.disabled = true; btn.textContent = 'Creating...';
+            const refCode = document.getElementById('signupRefCode').value.trim();
+            const result = await window.signUp(signupEmail.value, signupPassword.value, signupName.value, signupPhone.value, signupLocation.value, refCode);
+            if (!result.success) {
+                const errDiv = document.getElementById('signupError');
+                errDiv.textContent = result.error; errDiv.classList.add('show');
+                btn.disabled = false; btn.textContent = 'Create Account';
+            }
+        });
+
+        document.getElementById('sellForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            if (!currentProductImageBase64) { showToast('Please upload an image'); return; }
+            const btn = document.getElementById('publishBtn');
+            btn.disabled = true; btn.textContent = 'Publishing...';
+            const productData = { title: document.getElementById('productTitle').value, price: parseFloat(document.getElementById('productPrice').value), currency: document.getElementById('productCurrency').value, category: document.getElementById('productCategory').value, description: document.getElementById('productDescription').value, whatsapp: document.getElementById('sellerWhatsApp').value, address: document.getElementById('sellerAddress').value, image: currentProductImageBase64 };
+            const result = await window.addProduct(productData);
+            if (result.success) {
+                showToast('Product listed!');
+                document.getElementById('sellForm').reset();
+                removeProductImage();
+                showPage('home');
+            } else showToast(result.error);
+            btn.disabled = false; btn.textContent = 'Publish Listing';
+        });
+
+        document.getElementById('profileForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const result = await window.updateUserProfile({ displayName: document.getElementById('editName').value, phone: document.getElementById('editPhone').value, location: document.getElementById('editLocation').value, avatar: currentAvatarBase64 });
+            if (result.success) { showToast('Profile updated'); loadUserData(); }
+            else showToast(result.error);
+        });
+
+        window.handleImageUpload = (input) => {
+            const file = input.files[0];
+            if (!file) return;
+            if (file.size > 1024 * 1024) { showToast('Image too large. Max 1MB.'); return; }
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                currentProductImageBase64 = e.target.result;
+                document.getElementById('imagePreview').src = currentProductImageBase64;
+                document.getElementById('imagePreview').classList.add('show');
+                document.getElementById('uploadPlaceholder').classList.add('hidden');
+                document.getElementById('imageUpload').classList.add('has-image');
+                document.getElementById('removeImage').style.display = 'flex';
+            };
+            reader.readAsDataURL(file);
+        };
+
+        window.removeProductImage = () => {
+            currentProductImageBase64 = null;
+            document.getElementById('productImage').value = '';
+            document.getElementById('imagePreview').src = '';
+            document.getElementById('imagePreview').classList.remove('show');
+            document.getElementById('uploadPlaceholder').classList.remove('hidden');
+            document.getElementById('imageUpload').classList.remove('has-image');
+            document.getElementById('removeImage').style.display = 'none';
+        };
+
+        window.handleAvatarUpload = (input) => {
+            const file = input.files[0];
+            if (!file) return;
+            if (file.size > 500 * 1024) { showToast('Max 500KB for profile picture'); return; }
+            const reader = new FileReader();
+            reader.onload = async (e) => {
+                currentAvatarBase64 = e.target.result;
+                document.getElementById('profileAvatar').src = currentAvatarBase64;
+                document.getElementById('userAvatar').src = currentAvatarBase64;
+                await window.updateUserProfile({ avatar: currentAvatarBase64 });
+                showToast('Profile picture updated');
+            };
+            reader.readAsDataURL(file);
+        };
+
+        window.logout = async () => { await window.logOut(); showToast('Logged out'); };
+
+        window.showPage = (page) => {
+            document.querySelectorAll('.page').forEach(p => p.classList.add('hidden'));
+            const pageEl = document.getElementById(page + 'Page');
+            if (pageEl) {
+                pageEl.classList.remove('hidden');
+                if (page === 'affiliate' && currentUser) loadAffiliateData();
+                if (page === 'builder') { updatePreview(); if (currentUser) loadMyWebsites(); }
+            }
+            document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+            document.querySelectorAll('.bottom-nav-item').forEach(b => b.classList.remove('active'));
+            const navMap = { home: 'navHome', sell: 'navSell', affiliate: 'navAffiliate', profile: 'navProfile', builder: 'navBuilder' };
+            const bottomMap = { home: 'bottomHome', sell: 'bottomSell', affiliate: 'bottomAffiliate', profile: 'bottomProfile', builder: 'bottomBuilder' };
+            if (navMap[page]) document.getElementById(navMap[page])?.classList.add('active');
+            if (bottomMap[page]) document.getElementById(bottomMap[page])?.classList.add('active');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        };
+
+        window.showAuthPage = (page) => {
+            document.getElementById('authPages').classList.remove('hidden');
+            document.getElementById('mainApp').classList.add('hidden');
+            document.querySelectorAll('#authPages > div').forEach(p => p.classList.add('hidden'));
+            const authPageEl = document.getElementById(page + 'Page');
+            if (authPageEl) authPageEl.classList.remove('hidden');
+            const urlParams = new URLSearchParams(window.location.search);
+            const refParam = urlParams.get('ref');
+            if (refParam && page === 'signup') document.getElementById('signupRefCode').value = refParam;
+        };
+
+        window.searchProducts = (term) => {
+            const filtered = allProducts.filter(p => p.title.toLowerCase().includes(term.toLowerCase()) || p.category.toLowerCase().includes(term.toLowerCase()));
+            renderProducts(filtered);
+        };
+
+        window.filterCategory = (category, btn) => {
+            currentCategory = category;
+            document.querySelectorAll('.category-chip').forEach(c => c.classList.remove('active'));
+            btn.classList.add('active');
+            if (category === 'all') renderProducts(allProducts);
+            else renderProducts(allProducts.filter(p => p.category === category));
+        };
+
+        window.handleLike = async (productId, btn) => {
+            if (!currentUser) { showToast('Please login to like'); showAuthPage('login'); return; }
+            const result = await window.toggleLike(productId);
+            if (result.success) {
+                if (result.liked) btn.classList.add('liked'); else btn.classList.remove('liked');
+                loadUserLikes();
+            } else showToast(result.error);
+        };
+
+        window.handleAddToCart = async (productId) => {
+            if (!currentUser) { showToast('Login to add to cart'); showAuthPage('login'); return; }
+            const product = allProducts.find(p => p.id === productId);
+            if (!product) return;
+            const result = await window.addToCart({ productId: product.id, title: product.title, price: product.price, currency: product.currency, image: product.image, sellerId: product.sellerId });
+            if (result.success) { showToast('Added to cart!'); toggleCart(); }
+            else showToast(result.error);
+        };
+
+        window.toggleCart = () => {
+            if (!currentUser) { showToast('Please login to view cart'); showAuthPage('login'); return; }
+            document.getElementById('cartOverlay').classList.toggle('active');
+            document.getElementById('cartSidebar').classList.toggle('active');
+        };
+
+        window.updateQuantity = async (itemId, change) => {
+            const item = cartItems.find(i => i.id === itemId);
+            if (!item) return;
+            const newQty = item.quantity + change;
+            if (newQty < 1) return;
+            await window.updateCartQuantity(itemId, newQty);
+        };
+
+        window.removeItem = async (itemId) => {
+            await window.removeFromCart(itemId);
+            showToast('Item removed');
+        };
+
+        function escapeHtml(str) {
+            if (!str) return '';
+            return str.replace(/[&<>]/g, function(m) { if (m === '&') return '&amp;'; if (m === '<') return '&lt;'; if (m === '>') return '&gt;'; return m; });
+        }
+
+        function setupPWA() {
+            const swCode = `self.addEventListener('install', event => { self.skipWaiting(); }); self.addEventListener('fetch', event => { event.respondWith(fetch(event.request)); });`;
+            const swBlob = new Blob([swCode], { type: 'application/javascript' });
+            const swUrl = URL.createObjectURL(swBlob);
+            navigator.serviceWorker.register(swUrl).then(reg => console.log('SW registered')).catch(err => console.log('SW failed', err));
+            const manifest = { name: "Quinzo", short_name: "Quinzo", start_url: ".", display: "standalone", background_color: "#4F8CFF", theme_color: "#4F8CFF", icons: [{ src: "https://ui-avatars.com/api/?name=Q&background=4F8CFF&color=fff&size=192", sizes: "192x192", type: "image/png" }, { src: "https://ui-avatars.com/api/?name=Q&background=4F8CFF&color=fff&size=512", sizes: "512x512", type: "image/png" }] };
+            const manifestBlob = new Blob([JSON.stringify(manifest)], { type: 'application/json' });
+            const manifestUrl = URL.createObjectURL(manifestBlob);
+            document.querySelector('#manifest-placeholder').setAttribute('href', manifestUrl);
+        }
+        setupPWA();
+
+        window.addEventListener('scroll', () => {
+            const navbar = document.getElementById('navbar');
+            if (window.scrollY > 10) navbar.classList.add('scrolled');
+            else navbar.classList.remove('scrolled');
+        });
+
+        window.addEventListener('load', () => {
+            const urlParams = new URLSearchParams(window.location.search);
+            const refParam = urlParams.get('ref');
+            if (refParam && !currentUser) sessionStorage.setItem('pendingRefCode', refParam);
+        });
+
+/* ===== WEBSITE BUILDER LOGIC ===== */
+        let builderHeroImage = null;
+        let builderThemeColor = '#4F8CFF';
+        let userWebsites = [];
+
+        function selectColor(el) {
+            document.querySelectorAll('.color-option').forEach(c => c.classList.remove('active'));
+            el.classList.add('active');
+            builderThemeColor = el.dataset.color;
+            updatePreview();
+        }
+
+        window.handleHeroImage = (input) => {
+            const file = input.files[0];
+            if (!file) return;
+            if (file.size > 1024 * 1024) { showToast('Image too large. Max 1MB.'); return; }
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                builderHeroImage = e.target.result;
+                document.getElementById('heroImagePreview').src = builderHeroImage;
+                document.getElementById('heroImagePreview').classList.add('show');
+                document.getElementById('heroImagePlaceholder').classList.add('hidden');
+                document.getElementById('heroImageUpload').classList.add('has-image');
+                document.getElementById('heroRemoveImg').style.display = 'flex';
+                updatePreview();
+            };
+            reader.readAsDataURL(file);
+        };
+
+        window.removeHeroImage = () => {
+            builderHeroImage = null;
+            document.getElementById('heroImageInput').value = '';
+            document.getElementById('heroImagePreview').src = '';
+            document.getElementById('heroImagePreview').classList.remove('show');
+            document.getElementById('heroImagePlaceholder').classList.remove('hidden');
+            document.getElementById('heroImageUpload').classList.remove('has-image');
+            document.getElementById('heroRemoveImg').style.display = 'none';
+            updatePreview();
+        };
+
+        function generateSiteHTML(data) {
+            const c = data.themeColor || '#4F8CFF';
+            const cDark = darkenColor(c, 20);
+            const cLight = c + '15';
+            return `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>${escapeHtml(data.title || 'My Website')}</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Inter,sans-serif;background:#f8fafc;color:#1e293b;line-height:1.6}
+.container{max-width:900px;margin:0 auto;padding:0 20px}
+.hero{background:linear-gradient(135deg,${c}20,${c}08);padding:80px 20px 60px;text-align:center;border-bottom:1px solid #e2e8f0}
+.hero h1{font-size:clamp(28px,5vw,44px);font-weight:800;color:${c};margin-bottom:12px;letter-spacing:-1px}
+.hero p{font-size:18px;color:#64748b;max-width:500px;margin:0 auto}
+.hero-img{max-width:100%;max-height:350px;border-radius:20px;margin-top:30px;box-shadow:0 20px 60px rgba(0,0,0,0.1)}
+.about{padding:60px 20px;background:#fff}
+.about h2{font-size:28px;font-weight:700;margin-bottom:20px;color:${c}}
+.about p{font-size:16px;color:#475569;line-height:1.8;max-width:700px}
+.features{padding:60px 20px;background:${cLight}}
+.features h2{font-size:28px;font-weight:700;margin-bottom:30px;text-align:center;color:${c}}
+.feature-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:20px;max-width:800px;margin:0 auto}
+.feature-card{background:#fff;padding:28px;border-radius:16px;box-shadow:0 4px 12px rgba(0,0,0,0.05);border:1px solid #e2e8f0;text-align:center}
+.feature-card .icon{font-size:36px;margin-bottom:12px}
+.feature-card h3{font-size:18px;font-weight:700;margin-bottom:8px;color:#1e293b}
+.feature-card p{color:#64748b;font-size:14px}
+.contact{padding:60px 20px;background:#fff;text-align:center}
+.contact h2{font-size:28px;font-weight:700;margin-bottom:30px;color:${c}}
+.contact-grid{display:flex;flex-wrap:wrap;gap:20px;justify-content:center;max-width:600px;margin:0 auto}
+.contact-item{background:${cLight};padding:20px 28px;border-radius:14px;border:1px solid ${c}20;min-width:200px}
+.contact-item .label{font-size:12px;font-weight:700;color:${c};text-transform:uppercase;letter-spacing:0.5px;margin-bottom:4px}
+.contact-item .value{font-size:15px;font-weight:600;color:#1e293b}
+.footer{padding:30px 20px;text-align:center;background:#1e293b;color:#94a3b8;font-size:14px}
+.footer a{color:${c};text-decoration:none;font-weight:600}
+@media(max-width:640px){.hero{padding:50px 16px 40px}.about,.features,.contact{padding:40px 16px}}
+</style>
+</head>
+<body>
+<section class="hero">
+<div class="container">
+<h1>${escapeHtml(data.title || 'My Website')}</h1>
+<p>${escapeHtml(data.tagline || 'Welcome to my page')}</p>
+${data.heroImage ? `<img src="${data.heroImage}" class="hero-img" alt="Hero">` : ''}
+${data.heroText ? `<p style="margin-top:24px;font-size:16px;color:#475569;max-width:600px;margin-left:auto;margin-right:auto">${escapeHtml(data.heroText)}</p>` : ''}
+</div>
+</section>
+${data.aboutText ? `<section class="about"><div class="container"><h2>About</h2><p>${escapeHtml(data.aboutText).replace(/\\n/g,'<br>')}</p></div></section>` : ''}
+<section class="features"><div class="container"><h2>What We Offer</h2><div class="feature-grid">
+${data.feature1 ? `<div class="feature-card"><div class="icon">✨</div><h3>${escapeHtml(data.feature1)}</h3><p>Quality service you can trust</p></div>` : ''}
+${data.feature2 ? `<div class="feature-card"><div class="icon">🚀</div><h3>${escapeHtml(data.feature2)}</h3><p>Fast and reliable delivery</p></div>` : ''}
+${data.feature3 ? `<div class="feature-card"><div class="icon">💎</div><h3>${escapeHtml(data.feature3)}</h3><p>Premium quality guaranteed</p></div>` : ''}
+</div></div></section>
+<section class="contact"><div class="container"><h2>Get In Touch</h2><div class="contact-grid">
+${data.contactPhone ? `<div class="contact-item"><div class="label">Phone</div><div class="value">${escapeHtml(data.contactPhone)}</div></div>` : ''}
+${data.contactEmail ? `<div class="contact-item"><div class="label">Email</div><div class="value">${escapeHtml(data.contactEmail)}</div></div>` : ''}
+${data.contactAddress ? `<div class="contact-item"><div class="label">Address</div><div class="value">${escapeHtml(data.contactAddress)}</div></div>` : ''}
+</div></div></section>
+<footer class="footer"><div class="container"><div style="display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap"><div style="width:28px;height:28px;background:${c};border-radius:8px;display:flex;align-items:center;justify-content:center;font-weight:800;color:white;font-size:14px">Q</div><span>Built with <a href="${window.location.origin}${window.location.pathname}">Quinzo</a> &middot; ${new Date().getFullYear()}</span></div></div></footer>
+</body>
+</html>`;
+        }
+
+        function darkenColor(hex, percent) {
+            const num = parseInt(hex.replace('#',''),16);
+            const amt = Math.round(2.55 * percent);
+            const R = Math.max((num >> 16) - amt, 0);
+            const G = Math.max((num >> 8 & 0x00FF) - amt, 0);
+            const B = Math.max((num & 0x0000FF) - amt, 0);
+            return '#' + (0x1000000 + R*0x10000 + G*0x100 + B).toString(16).slice(1);
+        }
+
+        window.updatePreview = () => {
+            const data = {
+                title: document.getElementById('siteTitle').value,
+                tagline: document.getElementById('siteTagline').value,
+                heroImage: builderHeroImage,
+                heroText: document.getElementById('heroText').value,
+                aboutText: document.getElementById('aboutText').value,
+                feature1: document.getElementById('feature1').value,
+                feature2: document.getElementById('feature2').value,
+                feature3: document.getElementById('feature3').value,
+                contactPhone: document.getElementById('contactPhone').value,
+                contactEmail: document.getElementById('contactEmail').value,
+                contactAddress: document.getElementById('contactAddress').value,
+                themeColor: builderThemeColor
+            };
+            const html = generateSiteHTML(data);
+            const iframe = document.getElementById('previewIframe');
+            const blob = new Blob([html], { type: 'text/html' });
+            iframe.src = URL.createObjectURL(blob);
+        };
+
+        window.publishWebsite = async () => {
+            if (!currentUser) { showToast('Please sign in to publish a website'); showAuthPage('login'); return; }
+            const title = document.getElementById('siteTitle').value.trim();
+            if (!title) { showToast('Please enter a website title'); return; }
+            const btn = document.getElementById('publishSiteBtn');
+            btn.disabled = true; btn.textContent = 'Publishing...';
+            try {
+                const siteData = {
+                    title: title,
+                    tagline: document.getElementById('siteTagline').value,
+                    heroImage: builderHeroImage,
+                    heroText: document.getElementById('heroText').value,
+                    aboutText: document.getElementById('aboutText').value,
+                    feature1: document.getElementById('feature1').value,
+                    feature2: document.getElementById('feature2').value,
+                    feature3: document.getElementById('feature3').value,
+                    contactPhone: document.getElementById('contactPhone').value,
+                    contactEmail: document.getElementById('contactEmail').value,
+                    contactAddress: document.getElementById('contactAddress').value,
+                    themeColor: builderThemeColor,
+                    userId: currentUser.uid,
+                    createdAt: Date.now()
+                };
+                const siteRef = dbPush(dbRef(db, 'websites'));
+                await dbSet(siteRef, siteData);
+                const siteUrl = `${window.location.origin}${window.location.pathname}?site=${siteRef.key}`;
+                document.getElementById('siteLinkInput').value = siteUrl;
+                document.getElementById('previewLinkBox').style.display = 'flex';
+                showToast('Website published! Link generated below.');
+                loadMyWebsites();
+            } catch (error) {
+                showToast(friendlyError(error.code, 'Failed to publish website.'));
+            } finally {
+                btn.disabled = false; btn.textContent = '🚀 Publish Website';
+            }
+        };
+
+        window.copySiteLink = () => {
+            const input = document.getElementById('siteLinkInput');
+            input.select();
+            document.execCommand('copy');
+            showToast('Website link copied!');
+        };
+
+        async function loadMyWebsites() {
+            if (!currentUser) return;
+            try {
+                const websitesQuery = dbQuery(dbRef(db, 'websites'), dbOrderByChild('userId'), equalTo(currentUser.uid));
+                const snapshot = await dbGet(websitesQuery);
+                const list = document.getElementById('myWebsitesList');
+                const section = document.getElementById('myWebsitesSection');
+                if (!snapshot.exists()) {
+                    section.style.display = 'block';
+                    list.innerHTML = '<div class="empty-state"><div class="icon">🌐</div><p>No websites yet. Build your first one above!</p></div>';
+                    return;
+                }
+                section.style.display = 'block';
+                const sites = [];
+                snapshot.forEach((child) => { sites.push({ id: child.key, ...child.val() }); });
+                userWebsites = sites.sort((a,b) => b.createdAt - a.createdAt);
+                list.innerHTML = userWebsites.map(site => {
+                    const siteUrl = `${window.location.origin}${window.location.pathname}?site=${site.id}`;
+                    return `<div class="website-card">
+                        <img src="${site.heroImage || 'https://ui-avatars.com/api/?name=' + encodeURIComponent(site.title?.substring(0,2) || 'W') + '&background=' + (site.themeColor?.replace('#','') || '4F8CFF') + '&color=fff&size=100'}" class="website-thumb">
+                        <div class="website-info">
+                            <div class="website-title">${escapeHtml(site.title)}</div>
+                            <div class="website-url">${siteUrl}</div>
+                            <div class="website-date">${new Date(site.createdAt).toLocaleDateString()}</div>
+                        </div>
+                        <div class="website-actions">
+                            <button class="website-view" onclick="window.open('${siteUrl}', '_blank')">View</button>
+                            <button class="website-copy" onclick="navigator.clipboard.writeText('${siteUrl}'); showToast('Link copied!')">Copy</button>
+                            <button class="website-delete" onclick="deleteWebsite('${site.id}')">Delete</button>
+                        </div>
+                    </div>`;
+                }).join('');
+            } catch (error) {
+                console.error('Load websites error:', error);
+            }
+        }
+
+        window.deleteWebsite = async (siteId) => {
+            if (!confirm('Delete this website?')) return;
+            try {
+                await dbRemove(dbRef(db, 'websites/' + siteId));
+                showToast('Website deleted');
+                loadMyWebsites();
+            } catch (error) {
+                showToast(friendlyError(error.code, 'Failed to delete website.'));
+            }
+        };
+
+        // Handle ?site= parameter to render published websites
+        function handleSiteParam() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const siteId = urlParams.get('site');
+            if (!siteId) return false;
+            // Hide the main app while loading to prevent flash
+            document.body.style.visibility = 'hidden';
+            dbGet(dbRef(db, 'websites/' + siteId)).then(snapshot => {
+                if (snapshot.exists()) {
+                    const data = snapshot.val();
+                    const html = generateSiteHTML(data);
+                    document.open();
+                    document.write(html);
+                    document.close();
+                } else {
+                    document.body.style.visibility = 'visible';
+                    document.body.innerHTML = '<div style="display:flex;align-items:center;justify-content:center;height:100vh;font-family:Inter,sans-serif"><div style="text-align:center"><div style="font-size:64px;margin-bottom:16px">😕</div><h1 style="color:#1e293b;margin-bottom:8px">Website Not Found</h1><p style="color:#64748b">This link may be expired or invalid.</p><a href="' + window.location.pathname + '" style="display:inline-block;margin-top:20px;padding:12px 24px;background:#4F8CFF;color:white;text-decoration:none;border-radius:12px;font-weight:700">Go to Quinzo</a></div></div>';
+                }
+            }).catch((err) => {
+                console.error('Site load error:', err);
+                document.body.style.visibility = 'visible';
+                document.body.innerHTML = '<div style="display:flex;align-items:center;justify-content:center;height:100vh;font-family:Inter,sans-serif"><div style="text-align:center"><div style="font-size:64px;margin-bottom:16px">⚠️</div><h1 style="color:#1e293b;margin-bottom:8px">Connection Error</h1><p style="color:#64748b">Unable to load this website. Please check your connection.</p><button onclick="location.reload()" style="display:inline-block;margin-top:20px;padding:12px 24px;background:#4F8CFF;color:white;border:none;border-radius:12px;font-weight:700;cursor:pointer;font-family:inherit">Try Again</button></div></div>';
+            });
+            return true;
+        }
+
+        
+        // ===== APP INITIALIZATION =====
+        (function initApp() {
+            // Check if we're viewing a published site - run FIRST
+            if (handleSiteParam()) {
+                // Stop here - standalone site is being rendered
+                return;
+            }
+            // Normal app flow continues below
+        onAuthStateChanged(auth, (user) => {
+            updateUIForAuth(user);
+            if (user) {
+                const pendingRef = sessionStorage.getItem('pendingRefCode');
+                if (pendingRef) sessionStorage.removeItem('pendingRefCode');
+            }
+        });
+
+        loadProducts();
+        initAdsScroll();
+        window.installApp = installApp;
+        /* ===== WEBSITE BUILDER LOGIC ===== */
+        let builderHeroImage = null;
+        let builderThemeColor = '#4F8CFF';
+        let userWebsites = [];
+
+        function selectColor(el) {
+            document.querySelectorAll('.color-option').forEach(c => c.classList.remove('active'));
+            el.classList.add('active');
+            builderThemeColor = el.dataset.color;
+            updatePreview();
+        }
+
+        window.handleHeroImage = (input) => {
+            const file = input.files[0];
+            if (!file) return;
+            if (file.size > 1024 * 1024) { showToast('Image too large. Max 1MB.'); return; }
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                builderHeroImage = e.target.result;
+                document.getElementById('heroImagePreview').src = builderHeroImage;
+                document.getElementById('heroImagePreview').classList.add('show');
+                document.getElementById('heroImagePlaceholder').classList.add('hidden');
+                document.getElementById('heroImageUpload').classList.add('has-image');
+                document.getElementById('heroRemoveImg').style.display = 'flex';
+                updatePreview();
+            };
+            reader.readAsDataURL(file);
+        };
+
+        window.removeHeroImage = () => {
+            builderHeroImage = null;
+            document.getElementById('heroImageInput').value = '';
+            document.getElementById('heroImagePreview').src = '';
+            document.getElementById('heroImagePreview').classList.remove('show');
+            document.getElementById('heroImagePlaceholder').classList.remove('hidden');
+            document.getElementById('heroImageUpload').classList.remove('has-image');
+            document.getElementById('heroRemoveImg').style.display = 'none';
+            updatePreview();
+        };
+
+        function generateSiteHTML(data) {
+            const c = data.themeColor || '#4F8CFF';
+            const cDark = darkenColor(c, 20);
+            const cLight = c + '15';
+            return `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>${escapeHtml(data.title || 'My Website')}</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Inter,sans-serif;background:#f8fafc;color:#1e293b;line-height:1.6}
+.container{max-width:900px;margin:0 auto;padding:0 20px}
+.hero{background:linear-gradient(135deg,${c}20,${c}08);padding:80px 20px 60px;text-align:center;border-bottom:1px solid #e2e8f0}
+.hero h1{font-size:clamp(28px,5vw,44px);font-weight:800;color:${c};margin-bottom:12px;letter-spacing:-1px}
+.hero p{font-size:18px;color:#64748b;max-width:500px;margin:0 auto}
+.hero-img{max-width:100%;max-height:350px;border-radius:20px;margin-top:30px;box-shadow:0 20px 60px rgba(0,0,0,0.1)}
+.about{padding:60px 20px;background:#fff}
+.about h2{font-size:28px;font-weight:700;margin-bottom:20px;color:${c}}
+.about p{font-size:16px;color:#475569;line-height:1.8;max-width:700px}
+.features{padding:60px 20px;background:${cLight}}
+.features h2{font-size:28px;font-weight:700;margin-bottom:30px;text-align:center;color:${c}}
+.feature-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:20px;max-width:800px;margin:0 auto}
+.feature-card{background:#fff;padding:28px;border-radius:16px;box-shadow:0 4px 12px rgba(0,0,0,0.05);border:1px solid #e2e8f0;text-align:center}
+.feature-card .icon{font-size:36px;margin-bottom:12px}
+.feature-card h3{font-size:18px;font-weight:700;margin-bottom:8px;color:#1e293b}
+.feature-card p{color:#64748b;font-size:14px}
+.contact{padding:60px 20px;background:#fff;text-align:center}
+.contact h2{font-size:28px;font-weight:700;margin-bottom:30px;color:${c}}
+.contact-grid{display:flex;flex-wrap:wrap;gap:20px;justify-content:center;max-width:600px;margin:0 auto}
+.contact-item{background:${cLight};padding:20px 28px;border-radius:14px;border:1px solid ${c}20;min-width:200px}
+.contact-item .label{font-size:12px;font-weight:700;color:${c};text-transform:uppercase;letter-spacing:0.5px;margin-bottom:4px}
+.contact-item .value{font-size:15px;font-weight:600;color:#1e293b}
+.footer{padding:30px 20px;text-align:center;background:#1e293b;color:#94a3b8;font-size:14px}
+.footer a{color:${c};text-decoration:none;font-weight:600}
+@media(max-width:640px){.hero{padding:50px 16px 40px}.about,.features,.contact{padding:40px 16px}}
+</style>
+</head>
+<body>
+<section class="hero">
+<div class="container">
+<h1>${escapeHtml(data.title || 'My Website')}</h1>
+<p>${escapeHtml(data.tagline || 'Welcome to my page')}</p>
+${data.heroImage ? `<img src="${data.heroImage}" class="hero-img" alt="Hero">` : ''}
+${data.heroText ? `<p style="margin-top:24px;font-size:16px;color:#475569;max-width:600px;margin-left:auto;margin-right:auto">${escapeHtml(data.heroText)}</p>` : ''}
+</div>
+</section>
+${data.aboutText ? `<section class="about"><div class="container"><h2>About</h2><p>${escapeHtml(data.aboutText).replace(/\\n/g,'<br>')}</p></div></section>` : ''}
+<section class="features"><div class="container"><h2>What We Offer</h2><div class="feature-grid">
+${data.feature1 ? `<div class="feature-card"><div class="icon">✨</div><h3>${escapeHtml(data.feature1)}</h3><p>Quality service you can trust</p></div>` : ''}
+${data.feature2 ? `<div class="feature-card"><div class="icon">🚀</div><h3>${escapeHtml(data.feature2)}</h3><p>Fast and reliable delivery</p></div>` : ''}
+${data.feature3 ? `<div class="feature-card"><div class="icon">💎</div><h3>${escapeHtml(data.feature3)}</h3><p>Premium quality guaranteed</p></div>` : ''}
+</div></div></section>
+<section class="contact"><div class="container"><h2>Get In Touch</h2><div class="contact-grid">
+${data.contactPhone ? `<div class="contact-item"><div class="label">Phone</div><div class="value">${escapeHtml(data.contactPhone)}</div></div>` : ''}
+${data.contactEmail ? `<div class="contact-item"><div class="label">Email</div><div class="value">${escapeHtml(data.contactEmail)}</div></div>` : ''}
+${data.contactAddress ? `<div class="contact-item"><div class="label">Address</div><div class="value">${escapeHtml(data.contactAddress)}</div></div>` : ''}
+</div></div></section>
+<footer class="footer"><div class="container"><div style="display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap"><div style="width:28px;height:28px;background:${c};border-radius:8px;display:flex;align-items:center;justify-content:center;font-weight:800;color:white;font-size:14px">Q</div><span>Built with <a href="${window.location.origin}${window.location.pathname}">Quinzo</a> &middot; ${new Date().getFullYear()}</span></div></div></footer>
+</body>
+</html>`;
+        }
+
+        function darkenColor(hex, percent) {
+            const num = parseInt(hex.replace('#',''),16);
+            const amt = Math.round(2.55 * percent);
+            const R = Math.max((num >> 16) - amt, 0);
+            const G = Math.max((num >> 8 & 0x00FF) - amt, 0);
+            const B = Math.max((num & 0x0000FF) - amt, 0);
+            return '#' + (0x1000000 + R*0x10000 + G*0x100 + B).toString(16).slice(1);
+        }
+
+        window.updatePreview = () => {
+            const data = {
+                title: document.getElementById('siteTitle').value,
+                tagline: document.getElementById('siteTagline').value,
+                heroImage: builderHeroImage,
+                heroText: document.getElementById('heroText').value,
+                aboutText: document.getElementById('aboutText').value,
+                feature1: document.getElementById('feature1').value,
+                feature2: document.getElementById('feature2').value,
+                feature3: document.getElementById('feature3').value,
+                contactPhone: document.getElementById('contactPhone').value,
+                contactEmail: document.getElementById('contactEmail').value,
+                contactAddress: document.getElementById('contactAddress').value,
+                themeColor: builderThemeColor
+            };
+            const html = generateSiteHTML(data);
+            const iframe = document.getElementById('previewIframe');
+            const blob = new Blob([html], { type: 'text/html' });
+            iframe.src = URL.createObjectURL(blob);
+        };
+
+        window.publishWebsite = async () => {
+            if (!currentUser) { showToast('Please sign in to publish a website'); showAuthPage('login'); return; }
+            const title = document.getElementById('siteTitle').value.trim();
+            if (!title) { showToast('Please enter a website title'); return; }
+            const btn = document.getElementById('publishSiteBtn');
+            btn.disabled = true; btn.textContent = 'Publishing...';
+            try {
+                const siteData = {
+                    title: title,
+                    tagline: document.getElementById('siteTagline').value,
+                    heroImage: builderHeroImage,
+                    heroText: document.getElementById('heroText').value,
+                    aboutText: document.getElementById('aboutText').value,
+                    feature1: document.getElementById('feature1').value,
+                    feature2: document.getElementById('feature2').value,
+                    feature3: document.getElementById('feature3').value,
+                    contactPhone: document.getElementById('contactPhone').value,
+                    contactEmail: document.getElementById('contactEmail').value,
+                    contactAddress: document.getElementById('contactAddress').value,
+                    themeColor: builderThemeColor,
+                    userId: currentUser.uid,
+                    createdAt: Date.now()
+                };
+                const siteRef = dbPush(dbRef(db, 'websites'));
+                await dbSet(siteRef, siteData);
+                const siteUrl = `${window.location.origin}${window.location.pathname}?site=${siteRef.key}`;
+                document.getElementById('siteLinkInput').value = siteUrl;
+                document.getElementById('previewLinkBox').style.display = 'flex';
+                showToast('Website published! Link generated below.');
+                loadMyWebsites();
+            } catch (error) {
+                showToast(friendlyError(error.code, 'Failed to publish website.'));
+            } finally {
+                btn.disabled = false; btn.textContent = '🚀 Publish Website';
+            }
+        };
+
+        window.copySiteLink = () => {
+            const input = document.getElementById('siteLinkInput');
+            input.select();
+            document.execCommand('copy');
+            showToast('Website link copied!');
+        };
+
+        async function loadMyWebsites() {
+            if (!currentUser) return;
+            try {
+                const websitesQuery = dbQuery(dbRef(db, 'websites'), dbOrderByChild('userId'), equalTo(currentUser.uid));
+                const snapshot = await dbGet(websitesQuery);
+                const list = document.getElementById('myWebsitesList');
+                const section = document.getElementById('myWebsitesSection');
+                if (!snapshot.exists()) {
+                    section.style.display = 'block';
+                    list.innerHTML = '<div class="empty-state"><div class="icon">🌐</div><p>No websites yet. Build your first one above!</p></div>';
+                    return;
+                }
+                section.style.display = 'block';
+                const sites = [];
+                snapshot.forEach((child) => { sites.push({ id: child.key, ...child.val() }); });
+                userWebsites = sites.sort((a,b) => b.createdAt - a.createdAt);
+                list.innerHTML = userWebsites.map(site => {
+                    const siteUrl = `${window.location.origin}${window.location.pathname}?site=${site.id}`;
+                    return `<div class="website-card">
+                        <img src="${site.heroImage || 'https://ui-avatars.com/api/?name=' + encodeURIComponent(site.title?.substring(0,2) || 'W') + '&background=' + (site.themeColor?.replace('#','') || '4F8CFF') + '&color=fff&size=100'}" class="website-thumb">
+                        <div class="website-info">
+                            <div class="website-title">${escapeHtml(site.title)}</div>
+                            <div class="website-url">${siteUrl}</div>
+                            <div class="website-date">${new Date(site.createdAt).toLocaleDateString()}</div>
+                        </div>
+                        <div class="website-actions">
+                            <button class="website-view" onclick="window.open('${siteUrl}', '_blank')">View</button>
+                            <button class="website-copy" onclick="navigator.clipboard.writeText('${siteUrl}'); showToast('Link copied!')">Copy</button>
+                            <button class="website-delete" onclick="deleteWebsite('${site.id}')">Delete</button>
+                        </div>
+                    </div>`;
+                }).join('');
+            } catch (error) {
+                console.error('Load websites error:', error);
+            }
+        }
+
+        window.deleteWebsite = async (siteId) => {
+            if (!confirm('Delete this website?')) return;
+            try {
+                await dbRemove(dbRef(db, 'websites/' + siteId));
+                showToast('Website deleted');
+                loadMyWebsites();
+            } catch (error) {
+                showToast(friendlyError(error.code, 'Failed to delete website.'));
+            }
+        };
+
+        // Handle ?site= parameter to render published websites
+        function handleSiteParam() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const siteId = urlParams.get('site');
+            if (!siteId) return false;
+            // Hide the main app while loading to prevent flash
+            document.body.style.visibility = 'hidden';
+            dbGet(dbRef(db, 'websites/' + siteId)).then(snapshot => {
+                if (snapshot.exists()) {
+                    const data = snapshot.val();
+                    const html = generateSiteHTML(data);
+                    document.open();
+                    document.write(html);
+                    document.close();
+                } else {
+                    document.body.style.visibility = 'visible';
+                    document.body.innerHTML = '<div style="display:flex;align-items:center;justify-content:center;height:100vh;font-family:Inter,sans-serif"><div style="text-align:center"><div style="font-size:64px;margin-bottom:16px">😕</div><h1 style="color:#1e293b;margin-bottom:8px">Website Not Found</h1><p style="color:#64748b">This link may be expired or invalid.</p><a href="' + window.location.pathname + '" style="display:inline-block;margin-top:20px;padding:12px 24px;background:#4F8CFF;color:white;text-decoration:none;border-radius:12px;font-weight:700">Go to Quinzo</a></div></div>';
+                }
+            }).catch((err) => {
+                console.error('Site load error:', err);
+                document.body.style.visibility = 'visible';
+                document.body.innerHTML = '<div style="display:flex;align-items:center;justify-content:center;height:100vh;font-family:Inter,sans-serif"><div style="text-align:center"><div style="font-size:64px;margin-bottom:16px">⚠️</div><h1 style="color:#1e293b;margin-bottom:8px">Connection Error</h1><p style="color:#64748b">Unable to load this website. Please check your connection.</p><button onclick="location.reload()" style="display:inline-block;margin-top:20px;padding:12px 24px;background:#4F8CFF;color:white;border:none;border-radius:12px;font-weight:700;cursor:pointer;font-family:inherit">Try Again</button></div></div>';
+            });
+            return true;
+        }
+
+        
+        })(); // end initApp IIFE
+    </script>
+    <script>
+        // Disable right-click context menu
+        document.addEventListener('contextmenu', function(e) {
+            e.preventDefault();
+            return false;
+        });
+        // Disable keyboard shortcuts for developer tools
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'F12') { e.preventDefault(); return false; }
+            if ((e.ctrlKey || e.metaKey) && e.shiftKey && (e.key === 'I' || e.key === 'i')) { e.preventDefault(); return false; }
+            if ((e.ctrlKey || e.metaKey) && e.shiftKey && (e.key === 'J' || e.key === 'j')) { e.preventDefault(); return false; }
+            if ((e.ctrlKey || e.metaKey) && e.shiftKey && (e.key === 'C' || e.key === 'c')) { e.preventDefault(); return false; }
+            if ((e.ctrlKey || e.metaKey) && (e.key === 'U' || e.key === 'u')) { e.preventDefault(); return false; }
+        });
+        // Disable drag and drop for images
+        document.addEventListener('dragstart', function(e) {
+            if (e.target.tagName === 'IMG') { e.preventDefault(); return false; }
+        });
+    </script>
+</body>
+</html>
